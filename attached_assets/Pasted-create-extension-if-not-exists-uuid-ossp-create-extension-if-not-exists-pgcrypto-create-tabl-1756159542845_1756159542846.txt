@@ -1,0 +1,169 @@
+create extension if not exists "uuid-ossp";
+create extension if not exists pgcrypto;
+
+create table if not exists profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text check (role in ('patient','doctor')) not null,
+  name text,
+  nik text
+);
+
+create table if not exists doctors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text,
+  facility text
+);
+
+create table if not exists patients (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  doctor_id uuid references doctors(id) on delete set null,
+  name text,
+  national_id text,
+  birth_date date
+);
+
+create table if not exists regimens (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references patients(id) on delete cascade,
+  regimen_name text,
+  phase text,
+  start_date date,
+  end_date date,
+  status text default 'active'
+);
+
+create table if not exists adherence_logs (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references patients(id) on delete cascade,
+  taken_on date not null,
+  status text check (status in ('taken','missed','late')) not null,
+  unique(patient_id, taken_on)
+);
+
+create table if not exists appointments (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references patients(id) on delete cascade,
+  scheduled_at timestamptz not null,
+  location text,
+  purpose text,
+  status text default 'scheduled'
+);
+
+create table if not exists complaints (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references patients(id) on delete cascade,
+  text text not null,
+  status text default 'new',
+  response text,
+  created_at timestamptz default now(),
+  responded_at timestamptz
+);
+
+create table if not exists lab_results (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references patients(id) on delete cascade,
+  test_name text,
+  result text,
+  taken_at date,
+  file_path text
+);
+
+create table if not exists education_posts (
+  id uuid primary key default gen_random_uuid(),
+  title text,
+  body text,
+  category text,
+  cover_url text
+);
+
+alter table profiles enable row level security;
+alter table doctors enable row level security;
+alter table patients enable row level security;
+alter table regimens enable row level security;
+alter table adherence_logs enable row level security;
+alter table appointments enable row level security;
+alter table complaints enable row level security;
+alter table lab_results enable row level security;
+alter table education_posts enable row level security;
+
+create policy if not exists "profiles_select_self" on profiles for select using (auth.uid() = user_id);
+create policy if not exists "profiles_update_self" on profiles for update using (auth.uid() = user_id);
+
+create policy if not exists "doctors_select_self" on doctors for select using (user_id = auth.uid());
+create policy if not exists "doctors_update_self" on doctors for update using (user_id = auth.uid());
+
+create policy if not exists "patients_select_self" on patients for select using (user_id = auth.uid());
+create policy if not exists "patients_update_self" on patients for update using (user_id = auth.uid());
+create policy if not exists "patients_select_by_doctor" on patients for select using (
+  exists(select 1 from doctors d where d.user_id = auth.uid() and d.id = patients.doctor_id)
+);
+
+create policy if not exists "regimens_select_by_patient" on regimens for select using (
+  exists(select 1 from patients p where p.id = regimens.patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "regimens_select_by_doctor" on regimens for select using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = regimens.patient_id and d.user_id = auth.uid())
+);
+create policy if not exists "regimens_insert_by_doctor" on regimens for insert with check (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = patient_id and d.user_id = auth.uid())
+);
+
+create policy if not exists "logs_select_by_patient" on adherence_logs for select using (
+  exists(select 1 from patients p where p.id = adherence_logs.patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "logs_insert_by_patient" on adherence_logs for insert with check (
+  exists(select 1 from patients p where p.id = patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "logs_select_by_doctor" on adherence_logs for select using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = adherence_logs.patient_id and d.user_id = auth.uid())
+);
+
+create policy if not exists "appt_select_by_patient" on appointments for select using (
+  exists(select 1 from patients p where p.id = appointments.patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "appt_select_by_doctor" on appointments for select using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = appointments.patient_id and d.user_id = auth.uid())
+);
+create policy if not exists "appt_insert_by_doctor" on appointments for insert with check (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = patient_id and d.user_id = auth.uid())
+);
+create policy if not exists "appt_update_by_doctor" on appointments for update using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = appointments.patient_id and d.user_id = auth.uid())
+) with check (true);
+
+create policy if not exists "complaints_select_by_patient" on complaints for select using (
+  exists(select 1 from patients p where p.id = complaints.patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "complaints_insert_by_patient" on complaints for insert with check (
+  exists(select 1 from patients p where p.id = patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "complaints_select_by_doctor" on complaints for select using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = complaints.patient_id and d.user_id = auth.uid())
+);
+create policy if not exists "complaints_update_by_doctor" on complaints for update using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = complaints.patient_id and d.user_id = auth.uid())
+) with check (true);
+
+create policy if not exists "labs_select_by_patient" on lab_results for select using (
+  exists(select 1 from patients p where p.id = lab_results.patient_id and p.user_id = auth.uid())
+);
+create policy if not exists "labs_select_by_doctor" on lab_results for select using (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = lab_results.patient_id and d.user_id = auth.uid())
+);
+create policy if not exists "labs_insert_by_doctor" on lab_results for insert with check (
+  exists(select 1 from patients p join doctors d on d.id=p.doctor_id
+         where p.id = patient_id and d.user_id = auth.uid())
+);
+
+create policy if not exists "edu_select_all_members" on education_posts for select using (auth.role() = 'authenticated');

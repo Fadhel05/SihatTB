@@ -1,0 +1,132 @@
+Goal: Bangun SihatTB (PWA iOS) pakai React + Vite (frontend) dan Express (backend) dalam satu Repl (template FULLSTACK_JS). Gunakan Supabase untuk Auth/DB/Storage (RLS). Aplikasi mobile-first meniru layout Figma (grid 4 fitur di beranda pasien, bottom nav, warna biru-hijau). Tidak perlu AI internal; ikon “Sihat” cukup redirect ke https://chatgpt.com
+.
+
+Catatan penting environment Replit: satu Repl, satu port. Jalankan Express pada process.env.PORT, dan integrasikan Vite dev middleware ke Express saat NODE_ENV=development. Saat production, Express harus serve hasil build React dan API pada port yang sama.
+
+1) Fitur & Halaman (dua role)
+
+Auth (email/password via Supabase), role tersimpan di tabel profiles.role (patient / doctor).
+
+Redirect otomatis: setelah login, kalau role=patient → /patient, kalau role=doctor → /doctor.
+
+Pasien (/patient):
+
+Home: grid 4 kartu → Promotif, Preventif, Kuratif, Rehabilitatif; ada bottom nav; ikon “Sihat” mengambang (kanan-bawah) membuka https://chatgpt.com (target="_blank").
+
+/patient/education (list & detail artikel dari tabel education_posts).
+
+/patient/reminders: CRUD reminder lokal (UI + local storage) untuk minum obat (toggle ON/OFF).
+
+/patient/questionnaire: wizard 5 langkah (gejala, riwayat, sosial, kepatuhan, mental) → simpan ke questionnaire_responses (boleh JSON) atau minimal kirim ke dokter.
+
+/patient/complaints: kirim keluhan (insert ke complaints) + lihat status/respons.
+
+/patient/lab-results: daftar hasil lab/rontgen (tabel lab_results), unduh via Signed URL.
+
+/patient/appointments: lihat jadwal kontrol mendatang.
+
+Dokter (/doctor):
+
+Dashboard: daftar pasien yang ditangani, ringkasan kepatuhan (7/30 hari), keluhan terbaru, jadwal mendatang.
+
+/doctor/patients (list) → /doctor/patients/:id (detail: regimen/log/lab/complaints/schedule).
+
+/doctor/complaints: daftar & ubah status/respons keluhan.
+
+/doctor/appointments: kelola jadwal kontrol (CRUD).
+
+Tambah pasien (Invite): form “Add patient” memanggil endpoint server untuk invite user + isi tabel patients.
+
+2) Frontend
+
+React + Vite + TypeScript + Tailwind (mobile-first).
+
+React Router untuk semua route di atas.
+
+Komponen: BottomNav pasien, Header (nama user), Card grid, ReminderItem (toggle), LabResultCard, ComplaintForm/List, PatientCard, UploadDialog.
+
+Back/Navigation: setiap halaman selain home wajib ada tombol Back ke root role (/patient atau /doctor).
+
+State & Data:
+
+Gunakan @supabase/supabase-js di client untuk SELECT/INSERT yang aman oleh RLS (user hanya lihat datanya).
+
+JANGAN pernah pakai service_role di frontend.
+
+PWA iOS:
+
+public/manifest.json (name, short_name, start_url, display=standalone, theme/background color; icon 192/512, apple-touch-icon 180x180).
+
+public/sw.js service worker (cache aset statis; Network-First untuk halaman; jangan pakai warna/tema khusus).
+
+<link rel="manifest" ...>, <link rel="apple-touch-icon" ...>, <meta name="apple-mobile-web-app-capable" content="yes"> di index.html.
+
+Tes: bisa Add to Home Screen di Safari iOS.
+
+3) Backend (Express, TypeScript)
+
+Satu server Express:
+
+Dev: integrasikan Vite sebagai middleware (vite.createServer) agar React dev HMR berjalan di port Express (port Replit).
+
+Prod: jalankan vite build, lalu Express serve folder dist/ + semua API di port yang sama.
+
+Endpoint API (JSON):
+
+POST /api/auth/invite → server-only (pakai SUPABASE_SERVICE_ROLE):
+
+Body: { email, name, birth_date?, national_id? }, plus doctorUserId = user dokter yang sedang login (ambil dari token request).
+
+Proses:
+
+auth.admin.createUser({ email, email_confirm: true }) → dapat newUserId.
+
+Insert ke profiles(user_id=newUserId, role='patient', name, nik=national_id).
+
+Pastikan dokter sudah punya row di doctors (by user_id); jika belum, buatkan.
+
+Insert ke patients(user_id=newUserId, doctor_id=<dokter.id>, name, birth_date, national_id).
+
+Response: { ok: true, patientUserId }.
+
+Validasi: hanya user role doctor yang boleh memanggil.
+
+POST /api/files/signed-url → buat Signed URL untuk file di bucket privat medical_files.
+
+Body: { file_path, expiresIn?: number }.
+
+Authorization check:
+
+Query lab_results by file_path untuk pastikan requester berhak akses:
+
+Pasien: lab_results.patient_id harus milik auth.uid() (via join patients.user_id).
+
+Dokter: lab_results.patient_id harus milik pasien yang **doctor.user_id = auth.uid()`.
+
+Jika lolos → storage.createSignedUrl('medical_files', file_path, { expiresIn: 60 }).
+
+POST /api/files/upload (opsional) → untuk Dokter unggah hasil lab:
+
+FormData: file, patient_id, test_name, taken_at, result?.
+
+Simpan ke medical_files/${patient_id}/${timestamp}_${originalname} lalu insert row di lab_results.
+
+Hanya role doctor untuk pasien yang ditangani.
+
+Auth di server:
+
+Header Authorization: Bearer <access_token> dari Supabase client. Verifikasi token (gunakan @supabase/supabase-js server-side) untuk mendapatkan user.id & role (via query profiles).
+
+Keamanan:
+
+JANGAN expose SUPABASE_SERVICE_ROLE ke client.
+
+Semua pengecekan kepemilikan data ada di RLS + verifikasi ekstra di server route.
+
+4) Supabase (skema & RLS)
+
+JANGAN membuat Supabase instance lokal. Asumsikan memakai proyek Supabase nyata.
+
+Di akhir generate, tolong cetak di README:
+
+SQL skema & policy RLS berikut (agar user copy ke Supabase → SQL editor → Run):
