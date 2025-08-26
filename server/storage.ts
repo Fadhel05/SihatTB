@@ -17,8 +17,8 @@ import {
   type InsertAppointment,
   type EducationPost,
   type InsertEducationPost,
-  type Questionnaire,
-  type InsertQuestionnaire,
+  type QuestionnaireResponse,
+  type InsertQuestionnaireResponse,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -73,11 +73,11 @@ export interface IStorage {
   updateEducationPost(id: string, post: Partial<EducationPost>): Promise<EducationPost>;
   
   // Questionnaire operations
-  getQuestionnaire(id: string): Promise<Questionnaire | undefined>;
-  getQuestionnairesByPatientId(patientId: string): Promise<Questionnaire[]>;
-  getQuestionnairesByDoctorId(doctorId: string): Promise<Questionnaire[]>;
-  createQuestionnaire(questionnaire: InsertQuestionnaire): Promise<Questionnaire>;
-  updateQuestionnaire(id: string, questionnaire: Partial<Questionnaire>): Promise<Questionnaire>;
+  getQuestionnaire(id: string): Promise<QuestionnaireResponse | undefined>;
+  getQuestionnairesByPatientId(patientId: string): Promise<QuestionnaireResponse[]>;
+  getQuestionnairesByDoctorId(doctorId: string): Promise<QuestionnaireResponse[]>;
+  createQuestionnaire(questionnaire: InsertQuestionnaireResponse): Promise<QuestionnaireResponse>;
+  updateQuestionnaire(id: string, questionnaire: Partial<QuestionnaireResponse>): Promise<QuestionnaireResponse>;
 }
 
 export class MemStorage implements IStorage {
@@ -90,7 +90,7 @@ export class MemStorage implements IStorage {
   private labResults: Map<string, LabResult>;
   private appointments: Map<string, Appointment>;
   private educationPosts: Map<string, EducationPost>;
-  private questionnaires: Map<string, Questionnaire>;
+  private questionnaires: Map<string, QuestionnaireResponse>;
 
   constructor() {
     this.profiles = new Map();
@@ -119,6 +119,11 @@ export class MemStorage implements IStorage {
     const profile: Profile = {
       ...insertProfile,
       id,
+      role: insertProfile.role as "patient" | "doctor",
+      full_name: insertProfile.full_name || null,
+      phone: insertProfile.phone || null,
+      city: insertProfile.city || null,
+      avatar_url: insertProfile.avatar_url || null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -144,6 +149,11 @@ export class MemStorage implements IStorage {
     const doctor: Doctor = {
       ...insertDoctor,
       id,
+      facility: insertDoctor.facility || null,
+      sip: insertDoctor.sip || null,
+      license_number: insertDoctor.license_number || null,
+      specialization: insertDoctor.specialization || null,
+      hospital: insertDoctor.hospital || null,
       created_at: new Date(),
     };
     this.doctors.set(id, doctor);
@@ -168,6 +178,15 @@ export class MemStorage implements IStorage {
     const patient: Patient = {
       ...insertPatient,
       id,
+      phone: insertPatient.phone || null,
+      city: insertPatient.city || null,
+      doctor_id: insertPatient.doctor_id || null,
+      national_id: insertPatient.national_id || null,
+      gender: insertPatient.gender as "male" | "female" | null,
+      address: insertPatient.address || null,
+      emergency_contact: insertPatient.emergency_contact || null,
+      emergency_phone: insertPatient.emergency_phone || null,
+      source: insertPatient.source || null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -199,6 +218,8 @@ export class MemStorage implements IStorage {
     const regimen: Regimen = {
       ...insertRegimen,
       id,
+      phase: insertRegimen.phase as "intensive" | "continuation",
+      is_active: insertRegimen.is_active || null,
       created_at: new Date(),
     };
     this.regimens.set(id, regimen);
@@ -223,6 +244,8 @@ export class MemStorage implements IStorage {
     const medication: Medication = {
       ...insertMedication,
       id,
+      schedule: insertMedication.schedule as string[],
+      instructions: insertMedication.instructions || null,
       created_at: new Date(),
     };
     this.medications.set(id, medication);
@@ -251,6 +274,9 @@ export class MemStorage implements IStorage {
       ...insertComplaint,
       id,
       status: 'new',
+      doctor_response: null,
+      reviewed_by: null,
+      reviewed_at: null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -278,7 +304,13 @@ export class MemStorage implements IStorage {
     const labResult: LabResult = {
       ...insertLabResult,
       id,
+      kind: insertLabResult.kind as "AFB" | "CXR" | "GeneXpert" | "Culture" | "Blood",
       status: 'pending',
+      result_text: insertLabResult.result_text || null,
+      storage_path: insertLabResult.storage_path || null,
+      signed_url: insertLabResult.signed_url || null,
+      file_path: insertLabResult.file_path || null,
+      source: insertLabResult.source || null,
       created_at: new Date(),
     };
     this.labResults.set(id, labResult);
@@ -304,6 +336,7 @@ export class MemStorage implements IStorage {
       ...insertAppointment,
       id,
       status: 'scheduled',
+      notes: insertAppointment.notes || null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -337,7 +370,10 @@ export class MemStorage implements IStorage {
     const post: EducationPost = {
       ...insertPost,
       id,
-      is_published: true,
+      category: insertPost.category as "promotif" | "preventif" | "kuratif" | "rehabilitatif" | "community",
+      cover_url: insertPost.cover_url || null,
+      author_id: insertPost.author_id || null,
+      is_published: insertPost.is_published || null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -354,17 +390,17 @@ export class MemStorage implements IStorage {
   }
 
   // Questionnaire operations
-  async getQuestionnaire(id: string): Promise<Questionnaire | undefined> {
+  async getQuestionnaire(id: string): Promise<QuestionnaireResponse | undefined> {
     return this.questionnaires.get(id);
   }
 
-  async getQuestionnairesByPatientId(patientId: string): Promise<Questionnaire[]> {
+  async getQuestionnairesByPatientId(patientId: string): Promise<QuestionnaireResponse[]> {
     return Array.from(this.questionnaires.values())
       .filter(q => q.patient_id === patientId)
       .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
-  async getQuestionnairesByDoctorId(doctorId: string): Promise<Questionnaire[]> {
+  async getQuestionnairesByDoctorId(doctorId: string): Promise<QuestionnaireResponse[]> {
     const doctorPatients = await this.getPatientsByDoctorId(doctorId);
     const patientIds = doctorPatients.map(p => p.id);
     
@@ -373,18 +409,20 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
-  async createQuestionnaire(insertQuestionnaire: InsertQuestionnaire): Promise<Questionnaire> {
+  async createQuestionnaire(insertQuestionnaire: InsertQuestionnaireResponse): Promise<QuestionnaireResponse> {
     const id = randomUUID();
-    const questionnaire: Questionnaire = {
+    const questionnaire: QuestionnaireResponse = {
       ...insertQuestionnaire,
       id,
+      is_flagged: insertQuestionnaire.is_flagged || null,
+      source: insertQuestionnaire.source || null,
       created_at: new Date(),
     };
     this.questionnaires.set(id, questionnaire);
     return questionnaire;
   }
 
-  async updateQuestionnaire(id: string, questionnaireUpdate: Partial<Questionnaire>): Promise<Questionnaire> {
+  async updateQuestionnaire(id: string, questionnaireUpdate: Partial<QuestionnaireResponse>): Promise<QuestionnaireResponse> {
     const existing = this.questionnaires.get(id);
     if (!existing) throw new Error('Questionnaire not found');
     const updated = { ...existing, ...questionnaireUpdate };
@@ -432,6 +470,7 @@ const addMockUsers = async () => {
     const patient1 = await storage.createPatient({
       user_id: 'patient-1',
       doctor_id: 'doctor-1',
+      name: 'Yogiek Febrilianto',
       full_name: 'Yogiek Febrilianto',
       nik: '3201234567890123',
       birth_date: '1995-03-12',
@@ -445,6 +484,7 @@ const addMockUsers = async () => {
     const patient2 = await storage.createPatient({
       user_id: 'patient-2',
       doctor_id: 'doctor-1',
+      name: 'Nabila Alya Zahida',
       full_name: 'Nabila Alya Zahida',
       nik: '3201234567890124',
       birth_date: '1998-07-20',
@@ -458,6 +498,7 @@ const addMockUsers = async () => {
     const patient3 = await storage.createPatient({
       user_id: 'patient-3',
       doctor_id: 'doctor-1',
+      name: 'Dyanata Irdina Anthea',
       full_name: 'Dyanata Irdina Anthea',
       nik: '3201234567890125',
       birth_date: '1997-11-08',
@@ -493,7 +534,7 @@ const addMockUsers = async () => {
     
     console.log('Mock users and patient data added for testing');
   } catch (error) {
-    console.log('Error adding mock data:', error.message);
+    console.log('Error adding mock data:', (error as Error).message);
   }
 };
 
@@ -567,6 +608,6 @@ async function addEducationContent() {
     
     console.log('Education content added successfully');
   } catch (error) {
-    console.log('Error adding education content:', error.message);
+    console.log('Error adding education content:', (error as Error).message);
   }
 }

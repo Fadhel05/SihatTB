@@ -253,7 +253,7 @@ export const insertReminderSchema = createInsertSchema(reminders).omit({
 
 export const insertQuestionnaireResponseSchema = createInsertSchema(questionnaire_responses).omit({
   id: true,
-  completed_at: true,
+  created_at: true,
 });
 
 export const insertComplaintSchema = createInsertSchema(complaints).omit({
