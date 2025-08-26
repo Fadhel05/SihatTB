@@ -15,8 +15,8 @@ export default function BottomNav() {
   const [location] = useLocation();
 
   const handleSihatClick = () => {
-    // Standardized ChatGPT Voice Mode URL
-    const chatgptUrl = 'https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer';
+    // Standardized ChatGPT Voice Mode URL with GPT-5 o1
+    const chatgptUrl = 'https://chatgpt.com/?model=o1&voice=shimmer';
     const iosShortcutUrl = 'shortcuts://run-shortcut?name=ChatGPT%20Voice%20Mode';
     
     // Check if iOS device

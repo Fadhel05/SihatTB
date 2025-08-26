@@ -21,8 +21,8 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
   const isPWA = window.matchMedia('(display-mode: standalone)').matches || 
                 (window.navigator as any).standalone === true;
 
-  // Standardized ChatGPT URL for voice mode
-  const chatgptUrl = 'https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer';
+  // Standardized ChatGPT URL for GPT-5 o1 model with voice mode
+  const chatgptUrl = 'https://chatgpt.com/?model=o1&voice=shimmer';
   const iosShortcutUrl = 'shortcuts://run-shortcut?name=ChatGPT%20Voice%20Mode';
 
   const handleClick = async () => {

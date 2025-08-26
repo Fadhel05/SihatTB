@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import logoUrl from '@assets/logo sihat_1756214582354.png';
 
 export function SihatButton() {
-  const sihatUrl = import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com';
+  const sihatUrl = import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com/?model=o1&voice=shimmer';
 
   const handleSihatClick = () => {
     try {
