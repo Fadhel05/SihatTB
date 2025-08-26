@@ -15,22 +15,29 @@ export default function BottomNav() {
   const [location] = useLocation();
 
   const handleSihatClick = () => {
-    // Check if iOS Shortcuts app is available
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+    // Standardized ChatGPT Voice Mode URL
+    const chatgptUrl = 'https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer';
+    const iosShortcutUrl = 'shortcuts://run-shortcut?name=ChatGPT%20Voice%20Mode';
     
-    if (isIOS && isSafari) {
-      // Try to open iOS Shortcuts first
-      const shortcutURL = 'shortcuts://run-shortcut?name=ChatGPT%20Voice%20Mode';
-      window.location.href = shortcutURL;
-      
-      // Fallback to web ChatGPT after a short delay if shortcut doesn't work
-      setTimeout(() => {
-        window.open('https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer', '_blank');
-      }, 1000);
+    // Check if iOS device
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    
+    if (isIOS) {
+      try {
+        // Try to open iOS Shortcuts first
+        window.location.href = iosShortcutUrl;
+        
+        // Fallback to web ChatGPT after delay
+        setTimeout(() => {
+          window.open(chatgptUrl, '_blank');
+        }, 1000);
+      } catch (error) {
+        // Direct web fallback if shortcuts fail
+        window.open(chatgptUrl, '_blank');
+      }
     } else {
-      // Direct web fallback for non-iOS devices
-      window.open('https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer', '_blank');
+      // Direct web ChatGPT for non-iOS devices
+      window.open(chatgptUrl, '_blank');
     }
 
     // Add haptic feedback for mobile devices

@@ -21,12 +21,9 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
   const isPWA = window.matchMedia('(display-mode: standalone)').matches || 
                 (window.navigator as any).standalone === true;
 
-  // Environment variables
-  const sihatUrl = import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com';
-  const iosShortcutUrl = import.meta.env.VITE_SIHAT_IOS_SHORTCUT_URL || 
-                        'shortcuts://run-shortcut?name=Start%20a%20voice%20conversation';
-  const voiceQuery = import.meta.env.VITE_SIHAT_VOICE_QUERY || 
-                    'Mulai percakapan suara tentang SihatTB (triase TB, kepatuhan obat, dukungan Islami). Tolong aktifkan mode suara.';
+  // Standardized ChatGPT URL for voice mode
+  const chatgptUrl = 'https://chatgpt.com/?model=gpt-4o-audio-preview&voice=shimmer';
+  const iosShortcutUrl = 'shortcuts://run-shortcut?name=ChatGPT%20Voice%20Mode';
 
   const handleClick = async () => {
     if (!isReduced) {
@@ -36,48 +33,38 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
     // iOS with Shortcuts priority
     if (isIOS) {
       try {
-        // Try to open iOS Shortcut
+        // Try to open iOS Shortcut first
         window.location.href = iosShortcutUrl;
         
-        // Show guide after a delay if shortcut might have failed
+        // Fallback to web ChatGPT after delay
         setTimeout(() => {
-          setShowGuide(true);
+          window.open(chatgptUrl, '_blank');
         }, 1000);
         
         return;
       } catch (error) {
-        console.log('Shortcuts not available, falling back to web');
+        console.log('iOS Shortcuts not available, using web fallback');
       }
     }
 
-    // Web fallback for all other cases
-    const url = `${sihatUrl}?q=${encodeURIComponent(voiceQuery)}`;
-    
+    // Direct web ChatGPT for all other cases
     try {
-      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      const opened = window.open(chatgptUrl, '_blank', 'noopener,noreferrer');
       
       if (!opened) {
-        // Popup blocked or failed, use location.href
-        window.location.href = url;
+        // Popup blocked, use location.href
+        window.location.href = chatgptUrl;
       } else {
         // Show toast guide for voice mode
         toast({
-          title: "ChatGPT terbuka",
-          description: "Di halaman ChatGPT, tap ikon Voice (mikrofon) untuk memulai.",
+          title: "ChatGPT Voice Mode",
+          description: "ChatGPT telah terbuka. Klik ikon mikrofon untuk memulai percakapan suara.",
           duration: 4000,
         });
-        
-        // Show guide modal if user hasn't seen it
-        if (!localStorage.getItem('sihat-voice-guide-shown')) {
-          setTimeout(() => {
-            setShowGuide(true);
-            localStorage.setItem('sihat-voice-guide-shown', 'true');
-          }, 500);
-        }
       }
     } catch (error) {
       // Ultimate fallback
-      window.location.href = url;
+      window.location.href = chatgptUrl;
     }
   };
 
