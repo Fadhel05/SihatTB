@@ -100,8 +100,8 @@ export default function DoctorDashboard() {
           <div className="flex items-center space-x-3">
             <HexagonLogo size="sm" />
             <div>
-              <h1 className="text-lg font-semibold" data-testid="text-doctor-name">
-                {user?.email?.split('@')[0] || 'Dokter'}
+              <h1 className="font-semibold text-[14px]" data-testid="text-doctor-name">
+                dr. Yogiek Febrilianto Sp.P
               </h1>
               <p className="text-slate-300 text-sm">Dashboard Dokter</p>
             </div>
@@ -129,7 +129,6 @@ export default function DoctorDashboard() {
           </div>
         </div>
       </header>
-
       {/* Stats Cards */}
       <section className="p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -339,7 +338,6 @@ export default function DoctorDashboard() {
           </div>
         </Card>
       </section>
-
       <PatientInviteModal 
         open={inviteModalOpen} 
         onOpenChange={setInviteModalOpen} 
