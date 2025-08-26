@@ -25,9 +25,9 @@ export default function PatientDashboard() {
   });
 
   const calculateTreatmentProgress = () => {
-    if (!patient?.treatmentStartDate) return { days: 0, total: 180 };
+    if (!patient?.created_at) return { days: 0, total: 180 };
     
-    const startDate = new Date(patient.treatmentStartDate);
+    const startDate = new Date(patient.created_at);
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - startDate.getTime());
     const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -101,7 +101,7 @@ export default function PatientDashboard() {
             <HexagonLogo size="sm" />
             <div>
               <h1 className="text-lg font-semibold" data-testid="text-welcome">
-                Selamat datang, {patient?.name || 'Pasien'}
+                Selamat datang, {patient?.full_name || 'Pasien'}
               </h1>
               <p className="text-sky-100 text-sm">Pasien TB</p>
             </div>

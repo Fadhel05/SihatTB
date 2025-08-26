@@ -150,10 +150,6 @@ export default function Reminders() {
             icon: "/icon-192x192.png",
             badge: "/icon-192x192.png",
             tag: `medication-${reminder.id}`,
-            actions: [
-              { action: 'taken', title: 'Sudah Minum' },
-              { action: 'snooze', title: 'Ingatkan 5 Menit Lagi' }
-            ]
           });
         });
       }
