@@ -166,8 +166,10 @@ export default function PatientDashboard() {
         {/* Care Modules Grid */}
         <section className="mb-6">
           <h2 className="text-xl font-semibold text-slate-800 mb-4">Modul Perawatan</h2>
-          <div className="grid grid-cols-2 gap-4">
-            {careModules.map((module) => (
+          
+          {/* 4 Modul Utama dalam grid 2x2 */}
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            {careModules.slice(0, 4).map((module) => (
               <Link key={module.path} href={module.path}>
                 <button 
                   className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:scale-[1.02] min-h-[120px] w-full"
@@ -183,6 +185,28 @@ export default function PatientDashboard() {
                 </button>
               </Link>
             ))}
+          </div>
+          
+          {/* Modul Kesehatan Islam di tengah */}
+          <div className="flex justify-center">
+            <div className="w-64">
+              {careModules.slice(4, 5).map((module) => (
+                <Link key={module.path} href={module.path}>
+                  <button 
+                    className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:scale-[1.02] min-h-[120px] w-full"
+                    data-testid={`module-${module.title.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <div className="flex flex-col items-center text-center space-y-2">
+                      <div className={`w-12 h-12 bg-gradient-to-br ${module.color} rounded-full flex items-center justify-center`}>
+                        <module.icon className="w-6 h-6 text-white" />
+                      </div>
+                      <span className="font-medium text-slate-800">{module.title}</span>
+                      <span className="text-xs text-slate-500">{module.subtitle}</span>
+                    </div>
+                  </button>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 
