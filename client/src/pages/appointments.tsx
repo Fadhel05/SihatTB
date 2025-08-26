@@ -1,7 +1,9 @@
 import React from 'react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Calendar, Clock, MapPin, User } from 'lucide-react';
+import { Calendar, Clock, MapPin, User } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
+import { SihatButton } from '@/components/sihat-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Appointment } from '@shared/schema';
@@ -71,13 +73,7 @@ export default function Appointments() {
     <div className="min-h-screen bg-gradient-to-br from-sky-50 to-teal-50">
       <header className="bg-white shadow-sm p-4">
         <div className="flex items-center space-x-3">
-          <button 
-            onClick={() => setLocation('/patient')}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors min-h-[44px] min-w-[44px]"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5 text-slate-600" />
-          </button>
+          <BackButton fallbackPath="/patient" className="text-slate-600 hover:bg-slate-100" />
           <div>
             <h1 className="text-lg font-semibold text-slate-800">Jadwal Konsultasi</h1>
             <p className="text-sm text-slate-500">Riwayat dan jadwal pertemuan</p>
@@ -167,6 +163,9 @@ export default function Appointments() {
           </div>
         )}
       </main>
+      
+      {/* Floating Sihat Button */}
+      <SihatButton />
     </div>
   );
 }

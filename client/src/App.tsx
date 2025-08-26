@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import Login from "@/pages/login";
+import Onboarding from "@/pages/onboarding";
+import OnboardingDoctor from "@/pages/onboarding-doctor";
 import PatientDashboard from "@/pages/patient-dashboard";
 import DoctorDashboard from "@/pages/doctor-dashboard";
 import Questionnaire from "@/pages/questionnaire";
@@ -48,10 +50,32 @@ function ProtectedRoute({
 }
 
 function Router() {
+  const { user, loading } = useAuth();
+  
+  // Auto redirect logic for root path
+  if (!loading && user) {
+    const currentPath = window.location.pathname;
+    if (currentPath === '/') {
+      window.history.replaceState({}, '', user.role === 'doctor' ? '/doctor' : '/patient');
+    }
+  }
+  
   return (
     <Switch>
-      <Route path="/" component={Login} />
+      <Route path="/">
+        {loading ? (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="animate-spin w-8 h-8 border-4 border-sihat-blue border-t-transparent rounded-full"></div>
+          </div>
+        ) : user ? (
+          user.role === 'doctor' ? <DoctorDashboard /> : <PatientDashboard />
+        ) : (
+          <Login />
+        )}
+      </Route>
       <Route path="/login" component={Login} />
+      <Route path="/onboarding" component={Onboarding} />
+      <Route path="/onboarding/doctor" component={OnboardingDoctor} />
       
       {/* Patient Routes */}
       <Route path="/patient">
@@ -124,6 +148,18 @@ function Router() {
       <Route path="/doctor/patients/:id">
         <ProtectedRoute requiredRole="doctor">
           <DoctorPatientDetail />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/doctor/patients/:id/appointments">
+        <ProtectedRoute requiredRole="doctor">
+          <Appointments />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/doctor/patients/:id/lab-results">
+        <ProtectedRoute requiredRole="doctor">
+          <LabResults />
         </ProtectedRoute>
       </Route>
       

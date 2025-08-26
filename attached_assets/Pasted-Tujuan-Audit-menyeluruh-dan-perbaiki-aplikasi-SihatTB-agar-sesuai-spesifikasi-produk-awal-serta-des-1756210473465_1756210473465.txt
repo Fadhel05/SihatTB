@@ -1,0 +1,94 @@
+Tujuan: Audit menyeluruh dan perbaiki aplikasi SihatTB agar sesuai spesifikasi produk awal serta desain Figma. Hasil akhir harus full-stack (React + Express + Supabase), mobile-first, dapat dipasang sebagai PWA iOS, dan stabil untuk demo.
+
+KONTEKS FUNGSIONAL (ringkas):
+- Dua peran: patient & doctor, ditentukan di Supabase `profiles.role` (persis 'patient' atau 'doctor').
+- Alur pasien (route prefix `/patient`):
+  - Dashboard: progress regimen, 4 modul kartu (Promotif, Preventif, Kuratif, Rehabilitatif) + Aksi Cepat (Kuesioner, Keluhan, Hasil Lab, Jadwal).
+  - Promotif: daftar & detail artikel edukasi (`education_posts`).
+  - Preventif: pengingat minum obat (local + optional table `reminders`), notifikasi PWA.
+  - Kuratif: kuesioner 5 langkah (gejala fisik, riwayat, kondisi sosial, kepatuhan, kesehatan mental) → simpan `questionnaire_responses`.
+  - Rehabilitatif: konten/komunitas pemulihan.
+  - Keluhan: CRUD ke `complaints` (status: new/in_progress/resolved) + timeline.
+  - Hasil Lab: daftar `lab_results`; unduh via signed URL server (`/api/files/signed-url`) dari bucket `medical_files`.
+  - Jadwal: daftar `appointments` pasien.
+  - Tombol “Sihat” (floating) membuka `VITE_SIHAT_URL` (default https://chatgpt.com) di tab baru.
+- Alur dokter (route prefix `/doctor`):
+  - Dashboard dokter: ringkas pasien yang ditangani, keluhan terbaru, appointment mendatang.
+  - Daftar pasien + pencarian; detail pasien (profil, regimen aktif, kepatuhan ringkas, keluhan).
+  - Kelola jadwal (`appointments`) dan regimen (`regimens`) pasien.
+  - Unggah hasil lab/rontgen ke Supabase Storage (bucket `medical_files`), simpan metadata `lab_results`, generate signed URL untuk pasien.
+- Keamanan: RLS aktif pada tabel sensitif; pasien hanya akses datanya; dokter hanya akses pasien yang `patients.doctor_id` miliknya.
+- PWA iOS: manifest, service worker, `apple-touch-icon`, meta `apple-mobile-web-app-capable=yes`.
+- Navigasi: tombol Back ada di semua halaman; fallback: jika history kosong → kembali ke root sesuai role.
+
+ENV yang sudah ada (jangan di-hardcode; baca dari Secrets):
+- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SIHAT_URL`
+- Server: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE`
+- Supabase schema yang digunakan: `profiles`, `doctors`, `patients`, `education_posts`, `regimens`, `appointments`, `complaints`, `lab_results`, (optional `reminders`, `adherence_logs`, `questionnaire_responses`).
+
+TUGAS UTAMA (kerjakan berurutan):
+1) **AUDIT PERAN & REDIRECT**
+   - Tinjau logika setelah login: ambil `user.id` via `supabase.auth.getUser()`, query `profiles.role`. 
+   - Perbaiki: 
+     - jika `role === 'doctor'` → `navigate('/doctor')`.
+     - jika `role === 'patient'` → `navigate('/patient')`.
+     - jika profil belum ada → tampilkan halaman pilih peran, JANGAN fallback otomatis ke patient.
+   - Untuk dokter: pastikan ada baris di tabel `doctors` (berdasarkan `user_id`). Jika belum ada, arahkan ke halaman onboarding dokter (buat form singkat name/facility) alih-alih mengirim ke /patient.
+
+2) **AUDIT RUTE & UI**
+   - Buat/benahi rute berikut beserta halaman: 
+     - Pasien: `/patient`, `/patient/education`, `/patient/reminders`, `/patient/questionnaire`, `/patient/complaints`, `/patient/lab-results`, `/patient/appointments`, `/patient/community`.
+     - Dokter: `/doctor`, `/doctor/patients`, `/doctor/patients/:id`, `/doctor/patients/:id/appointments`, `/doctor/patients/:id/lab-results`.
+   - Tambahkan tombol **Back** di header semua halaman: `navigate(-1)` dengan fallback ke root peran.
+
+3) **FUNGSI AKSI CEPAT PASIEN**
+   - Kuesioner 5 langkah: komponen multi-step, validasi; simpan ke `questionnaire_responses` (JSON).
+   - Keluhan: form tambah; list riwayat; dokter bisa ubah status; pasien melihat status.
+   - Hasil Lab: panggil API server untuk signed URL; tampilkan daftar & unduh file.
+   - Jadwal: tarik dari `appointments` pasien; tampilkan status & lokasi.
+
+4) **MODUL**
+   - Promotif: ambil `education_posts`, list + detail, pencarian, filter kategori.
+   - Preventif: pengingat obat (local storage + dukungan notifikasi PWA); UI waktu (HH:MM), toggle aktif.
+   - Rehabilitatif/Community: tampilkan konten pemulihan (boleh dari `education_posts` kategori tertentu); siapkan hook komentar sederhana (optional).
+
+5) **DOKTER**
+   - Dashboard ringkas: jumlah pasien aktif, keluhan belum tertangani, appointment minggu ini.
+   - Daftar pasien: search, klik ke detail.
+   - Detail pasien: profil, regimen aktif, daftar keluhan, hasil lab, appointment.
+   - Unggah hasil lab: upload ke bucket `medical_files` (private), simpan meta `lab_results`; tombol “Buat Signed URL” memanggil `/api/files/signed-url?path=...`.
+   - Jadwal: CRUD `appointments` + perubahan status.
+
+6) **SERVER & RLS**
+   - Buat/benahi endpoint:
+     - `POST /api/files/signed-url` (body: `path`), memakai `SUPABASE_SERVICE_ROLE` untuk generate signed URL terbatas (mis. 5 menit).
+   - Review RLS policy tiap tabel: 
+     - Pasien: `user_id = auth.uid()`.
+     - Dokter: gabungan `exists (select 1 from patients p join doctors d on p.doctor_id = d.id where p.id = <row>.patient_id and d.user_id = auth.uid())`.
+   - Pastikan semua operasi di client mematuhi RLS (select/insert/update sesuai peran).
+
+7) **PWA iOS & MOBILE**
+   - Pastikan `manifest.json`, service worker, ikon `apple-touch-icon.png`, meta iOS sudah benar.
+   - Responsif: kartu/grid mengikuti desain Figma; tipografi & warna konsisten (tema biru-hijau).
+
+8) **TEST & SEED**
+   - Tambahkan script seed dev (server/seed.ts) untuk membuat satu dokter, satu pasien terkait, 3 artikel edukasi, 1 jadwal, 1 keluhan, 1 entri lab (tanpa file).
+   - Tambahkan smoke test sederhana untuk auth & fetch data peran (Jest atau vitest jika memungkinkan).
+
+9) **LAPORAN AUDIT**
+   - Buat ringkasan di README atau komentar Agent yang berisi:
+     - Daftar temuan gap dari spesifikasi.
+     - Perubahan yang dilakukan (file & komponen).
+     - Cara uji setiap fitur (langkah klik).
+     - Daftar TODO kecil yang tersisa (jika ada), beserta rekomendasi.
+
+PANDUAN IMPLEMENTASI:
+- Jangan mengubah nama env/Secrets. 
+- Jangan menaruh key rahasia di client. 
+- Prioritas perbaikan: (1) redirect peran → (2) halaman pasien & aksi cepat → (3) halaman dokter dasar → (4) lab signed URL → (5) PWA iOS → (6) notifikasi pengingat.
+- Setelah tiap langkah, jalankan app dan verifikasi rute kunci:
+  - Login dokter → `/doctor`
+  - Login pasien → `/patient`
+  - Klik setiap modul & aksi cepat → halaman terkait terbuka dan data termuat.
+
+Mulai dari audit & listing gap terlebih dahulu, tuliskan rencana perubahan, baru lakukan coding per bagian dengan commit pesan yang jelas (jika VCS aktif). 

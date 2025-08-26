@@ -3,7 +3,9 @@ import { useLocation } from 'wouter';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Thermometer, Wind, Droplet, Moon, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Thermometer, Wind, Droplet, Moon, AlertTriangle, CheckCircle } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
+import { SihatButton } from '@/components/sihat-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -781,13 +783,7 @@ export default function Questionnaire() {
     <div className="min-h-screen bg-gradient-to-br from-sky-50 to-teal-50">
       <header className="bg-white shadow-sm p-4">
         <div className="flex items-center space-x-3">
-          <button 
-            onClick={handleBack}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors min-h-[44px] min-w-[44px]"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5 text-slate-600" />
-          </button>
+          <BackButton fallbackPath="/patient" className="text-slate-600 hover:bg-slate-100" />
           <div className="flex-1">
             <h1 className="text-lg font-semibold text-slate-800">Kuesioner Kesehatan</h1>
             <div className="flex items-center space-x-2 mt-1">
@@ -841,6 +837,9 @@ export default function Questionnaire() {
           </CardContent>
         </Card>
       </main>
+      
+      {/* Floating Sihat Button */}
+      <SihatButton />
     </div>
   );
 }

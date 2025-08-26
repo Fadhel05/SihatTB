@@ -6,6 +6,7 @@ import { Heart, Shield, Stethoscope, Activity, Bell, Pill, ClipboardList, Messag
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { SihatButton } from '@/components/sihat-button';
 import BottomNav from '@/components/bottom-nav';
 import HexagonLogo from '@/components/hexagon-logo';
 import { Patient, Medication } from '@shared/schema';
@@ -43,28 +44,28 @@ export default function PatientDashboard() {
       subtitle: 'Edukasi & Promosi',
       icon: Heart,
       color: 'from-green-400 to-green-500',
-      path: '/patient/promotif',
+      path: '/patient/education',
     },
     {
       title: 'Preventif',
       subtitle: 'Pencegahan',
       icon: Shield,
       color: 'from-blue-400 to-blue-500',
-      path: '/patient/preventif',
+      path: '/patient/reminders',
     },
     {
       title: 'Kuratif',
       subtitle: 'Pengobatan',
       icon: Stethoscope,
       color: 'from-red-400 to-red-500',
-      path: '/patient/kuratif',
+      path: '/patient/questionnaire',
     },
     {
       title: 'Rehabilitatif',
       subtitle: 'Pemulihan',
       icon: Activity,
       color: 'from-purple-400 to-purple-500',
-      path: '/patient/rehabilitatif',
+      path: '/patient/community',
     },
   ];
 
@@ -214,6 +215,9 @@ export default function PatientDashboard() {
       </main>
 
       <BottomNav />
+      
+      {/* Floating Sihat Button */}
+      <SihatButton />
     </div>
   );
 }

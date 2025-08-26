@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Users, Heart, MessageCircle, ThumbsUp, BookOpen } from "lucide-react";
+import { BackButton } from "@/components/back-button";
+import { SihatButton } from "@/components/sihat-button";
+import { Users, Heart, MessageCircle, ThumbsUp, BookOpen } from "lucide-react";
 
 interface CommunityPost {
   id: string;
@@ -51,11 +53,7 @@ export default function Community() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/patient">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
+          <BackButton fallbackPath="/patient" />
           <div>
             <h1 className="text-2xl font-bold text-white">Komunitas & Dukungan</h1>
             <p className="text-white/80">Berbagi pengalaman dan dukungan sesama pejuang TB</p>
@@ -190,6 +188,8 @@ export default function Community() {
             </div>
           </CardContent>
         </Card>
+        {/* Floating Sihat Button */}
+        <SihatButton />
       </div>
     </div>
   );

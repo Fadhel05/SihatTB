@@ -3,7 +3,9 @@ import { useLocation } from 'wouter';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, MessageSquare, Plus, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { MessageSquare, Plus, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
+import { SihatButton } from '@/components/sihat-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -26,7 +28,6 @@ const complaintSchema = insertComplaintSchema.pick({
 });
 
 export default function Complaints() {
-  const [, setLocation] = useLocation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -129,13 +130,7 @@ export default function Complaints() {
       <header className="bg-white shadow-sm p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <button 
-              onClick={() => setLocation('/patient')}
-              className="p-2 hover:bg-slate-100 rounded-lg transition-colors min-h-[44px] min-w-[44px]"
-              data-testid="button-back"
-            >
-              <ArrowLeft className="w-5 h-5 text-slate-600" />
-            </button>
+            <BackButton fallbackPath="/patient" className="text-slate-600 hover:bg-slate-100" />
             <div>
               <h1 className="text-lg font-semibold text-slate-800">Keluhan</h1>
               <p className="text-sm text-slate-500">Riwayat keluhan dan konsultasi</p>

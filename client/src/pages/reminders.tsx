@@ -7,7 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Clock, Trash2, Bell, BellOff } from "lucide-react";
+import { BackButton } from "@/components/back-button";
+import { SihatButton } from "@/components/sihat-button";
+import { Plus, Clock, Trash2, Bell, BellOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Reminder {
@@ -165,11 +167,7 @@ export default function Reminders() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <Link href="/patient">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <BackButton fallbackPath="/patient" />
             <div>
               <h1 className="text-2xl font-bold text-white">Pengingat Obat</h1>
               <p className="text-white/80">Atur jadwal minum obat Anda</p>
@@ -320,6 +318,9 @@ export default function Reminders() {
             <p>• Tetap minum obat sampai habis sesuai anjuran dokter</p>
           </CardContent>
         </Card>
+        
+        {/* Floating Sihat Button */}
+        <SihatButton />
       </div>
     </div>
   );

@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Search, BookOpen, Heart, Shield, Users } from "lucide-react";
+import { BackButton } from "@/components/back-button";
+import { SihatButton } from "@/components/sihat-button";
+import { Search, BookOpen, Heart, Shield, Users } from "lucide-react";
 
 interface EducationPost {
   id: string;
@@ -59,11 +61,7 @@ export default function Education() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/patient">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
+          <BackButton fallbackPath="/patient" />
           <div>
             <h1 className="text-2xl font-bold text-white">Edukasi Kesehatan</h1>
             <p className="text-white/80">Pelajari tentang tuberkulosis dan kesehatan Anda</p>
@@ -151,6 +149,8 @@ export default function Education() {
             <p className="text-white/60">Coba ubah kata kunci pencarian atau kategori</p>
           </div>
         )}
+        {/* Floating Sihat Button */}
+        <SihatButton />
       </div>
     </div>
   );
