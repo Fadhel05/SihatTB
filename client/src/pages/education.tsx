@@ -110,7 +110,7 @@ export default function Education() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <BackButton fallbackPath="/patient" />
+          <BackButton fallbackPath="/patient" variant="white" />
           <div>
             <h1 className="text-2xl font-bold text-white">Edukasi Kesehatan</h1>
             <p className="text-white/80">Pelajari tentang tuberkulosis dan kesehatan Anda</p>

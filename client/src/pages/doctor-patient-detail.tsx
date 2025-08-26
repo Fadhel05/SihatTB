@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SihatFab } from "@/components/SihatFab";
-import { ArrowLeft, Calendar, Phone, Mail, MapPin, FileText, TestTube } from "lucide-react";
+import { BackButton } from "@/components/back-button";
+import { Calendar, Phone, Mail, MapPin, FileText, TestTube } from "lucide-react";
 
 interface PatientDetail {
   id: string;
@@ -65,11 +66,7 @@ export default function DoctorPatientDetail() {
       <div className="min-h-screen bg-gradient-to-br from-sihat-blue to-sihat-teal p-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
-            <Link href="/doctor/patients">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <BackButton fallbackPath="/doctor/patients" variant="white" />
           </div>
           <Card>
             <CardContent className="text-center py-12">
@@ -88,11 +85,7 @@ export default function DoctorPatientDetail() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <Link href="/doctor/patients">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <BackButton fallbackPath="/doctor/patients" variant="white" />
             <div>
               <h1 className="text-2xl font-bold text-white">{patient.full_name}</h1>
               <p className="text-white/80">Detail pasien dan riwayat pengobatan</p>

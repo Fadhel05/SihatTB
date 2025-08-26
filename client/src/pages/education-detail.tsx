@@ -3,7 +3,8 @@ import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Heart, Shield, BookOpen, Users, Calendar } from "lucide-react";
+import { BackButton } from "@/components/back-button";
+import { Heart, Shield, BookOpen, Users, Calendar } from "lucide-react";
 
 interface EducationPost {
   id: string;
@@ -48,11 +49,7 @@ export default function EducationDetail() {
       <div className="min-h-screen bg-gradient-to-br from-sihat-blue to-sihat-teal p-4">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
-            <Link href="/patient/education">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <BackButton fallbackPath="/patient/education" variant="white" />
           </div>
           <Card>
             <CardContent className="text-center py-12">
@@ -74,11 +71,7 @@ export default function EducationDetail() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/patient/education">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
+          <BackButton fallbackPath="/patient/education" variant="white" />
           <div>
             <h1 className="text-2xl font-bold text-white">Edukasi Kesehatan</h1>
             <p className="text-white/80">Detail artikel</p>

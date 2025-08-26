@@ -130,7 +130,7 @@ export default function Complaints() {
       <header className="bg-white shadow-sm p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <BackButton fallbackPath="/patient" className="text-slate-600 hover:bg-slate-100" />
+            <BackButton fallbackPath="/patient" variant="dark" />
             <div>
               <h1 className="text-lg font-semibold text-slate-800">Keluhan</h1>
               <p className="text-sm text-slate-500">Riwayat keluhan dan konsultasi</p>

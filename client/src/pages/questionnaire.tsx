@@ -783,7 +783,7 @@ export default function Questionnaire() {
     <div className="min-h-screen bg-gradient-to-br from-sky-50 to-teal-50">
       <header className="bg-white shadow-sm p-4">
         <div className="flex items-center space-x-3">
-          <BackButton fallbackPath="/patient" className="text-slate-600 hover:bg-slate-100" />
+          <BackButton fallbackPath="/patient" variant="dark" onBack={handleBack} />
           <div className="flex-1">
             <h1 className="text-lg font-semibold text-slate-800">Kuesioner Kesehatan</h1>
             <div className="flex items-center space-x-2 mt-1">
