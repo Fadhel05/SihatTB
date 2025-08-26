@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { MessageCircle } from 'lucide-react';
+import logoUrl from '@assets/logo sihat_1756214582354.png';
 
 export function SihatButton() {
   const sihatUrl = import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com';
@@ -11,12 +11,16 @@ export function SihatButton() {
   return (
     <Button
       onClick={handleSihatClick}
-      className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-sihat-blue hover:bg-sihat-dark-blue shadow-lg z-50"
+      className="fixed bottom-6 right-6 h-16 w-16 rounded-full bg-gradient-to-br from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue shadow-xl border-2 border-white/20 z-50 p-2"
       size="icon"
       data-testid="button-sihat"
       title="Tanya Sihat AI"
     >
-      <MessageCircle className="h-6 w-6" />
+      <img 
+        src={logoUrl} 
+        alt="Sihat AI" 
+        className="w-full h-full object-contain"
+      />
     </Button>
   );
 }
