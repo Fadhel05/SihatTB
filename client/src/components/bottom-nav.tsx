@@ -39,7 +39,7 @@ export default function BottomNav() {
     }
   };
 
-  const navItems = [
+  const navItems: NavItem[] = [
     { path: '/patient', icon: Home, label: 'Home' },
     { path: '/patient/education', icon: BookOpen, label: 'Edukasi' },
     { path: null, icon: null, label: 'Sihat', isSpecial: true, onClick: handleSihatClick },
