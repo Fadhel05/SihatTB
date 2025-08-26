@@ -1,8 +1,12 @@
 import { 
-  type User, 
-  type InsertUser,
+  type Profile, 
+  type InsertProfile,
+  type Doctor,
+  type InsertDoctor,
   type Patient,
   type InsertPatient,
+  type Regimen,
+  type InsertRegimen,
   type Medication,
   type InsertMedication,
   type Complaint,
@@ -11,14 +15,23 @@ import {
   type InsertLabResult,
   type Appointment,
   type InsertAppointment,
+  type EducationPost,
+  type InsertEducationPost,
+  type Questionnaire,
+  type InsertQuestionnaire,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
-  // User operations
-  getUser(id: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Profile operations
+  getProfile(id: string): Promise<Profile | undefined>;
+  getProfileByEmail(email: string): Promise<Profile | undefined>;
+  createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(id: string, profile: Partial<Profile>): Promise<Profile>;
+  
+  // Doctor operations
+  getDoctor(userId: string): Promise<Doctor | undefined>;
+  createDoctor(doctor: InsertDoctor): Promise<Doctor>;
   
   // Patient operations
   getPatient(id: string): Promise<Patient | undefined>;
@@ -27,8 +40,14 @@ export interface IStorage {
   createPatient(patient: InsertPatient): Promise<Patient>;
   updatePatient(id: string, patient: Partial<Patient>): Promise<Patient>;
   
+  // Regimen operations
+  getActiveRegimenByPatientId(patientId: string): Promise<Regimen | undefined>;
+  getRegimensByPatientId(patientId: string): Promise<Regimen[]>;
+  createRegimen(regimen: InsertRegimen): Promise<Regimen>;
+  updateRegimen(id: string, regimen: Partial<Regimen>): Promise<Regimen>;
+  
   // Medication operations
-  getMedicationsByPatientId(patientId: string): Promise<Medication[]>;
+  getMedicationsByRegimenId(regimenId: string): Promise<Medication[]>;
   createMedication(medication: InsertMedication): Promise<Medication>;
   
   // Complaint operations
@@ -46,45 +65,89 @@ export interface IStorage {
   getAppointmentsByDoctorId(doctorId: string): Promise<Appointment[]>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<Appointment>): Promise<Appointment>;
+  
+  // Education Post operations
+  getEducationPosts(category?: string): Promise<EducationPost[]>;
+  getEducationPost(id: string): Promise<EducationPost | undefined>;
+  createEducationPost(post: InsertEducationPost): Promise<EducationPost>;
+  updateEducationPost(id: string, post: Partial<EducationPost>): Promise<EducationPost>;
+  
+  // Questionnaire operations
+  getQuestionnaire(id: string): Promise<Questionnaire | undefined>;
+  getQuestionnairesByPatientId(patientId: string): Promise<Questionnaire[]>;
+  getQuestionnairesByDoctorId(doctorId: string): Promise<Questionnaire[]>;
+  createQuestionnaire(questionnaire: InsertQuestionnaire): Promise<Questionnaire>;
+  updateQuestionnaire(id: string, questionnaire: Partial<Questionnaire>): Promise<Questionnaire>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private profiles: Map<string, Profile>;
+  private doctors: Map<string, Doctor>;
   private patients: Map<string, Patient>;
+  private regimens: Map<string, Regimen>;
   private medications: Map<string, Medication>;
   private complaints: Map<string, Complaint>;
   private labResults: Map<string, LabResult>;
   private appointments: Map<string, Appointment>;
+  private educationPosts: Map<string, EducationPost>;
+  private questionnaires: Map<string, Questionnaire>;
 
   constructor() {
-    this.users = new Map();
+    this.profiles = new Map();
+    this.doctors = new Map();
     this.patients = new Map();
+    this.regimens = new Map();
     this.medications = new Map();
     this.complaints = new Map();
     this.labResults = new Map();
     this.appointments = new Map();
+    this.educationPosts = new Map();
+    this.questionnaires = new Map();
   }
 
-  // User operations
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  // Profile operations
+  async getProfile(id: string): Promise<Profile | undefined> {
+    return this.profiles.get(id);
   }
 
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.email === email,
-    );
+  async getProfileByEmail(email: string): Promise<Profile | undefined> {
+    return Array.from(this.profiles.values()).find(p => p.email === email);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createProfile(insertProfile: InsertProfile): Promise<Profile> {
     const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
+    const profile: Profile = {
+      ...insertProfile,
       id,
-      createdAt: new Date(),
+      created_at: new Date(),
+      updated_at: new Date(),
     };
-    this.users.set(id, user);
-    return user;
+    this.profiles.set(id, profile);
+    return profile;
+  }
+
+  async updateProfile(id: string, profileUpdate: Partial<Profile>): Promise<Profile> {
+    const existing = this.profiles.get(id);
+    if (!existing) throw new Error('Profile not found');
+    const updated = { ...existing, ...profileUpdate, updated_at: new Date() };
+    this.profiles.set(id, updated);
+    return updated;
+  }
+
+  // Doctor operations
+  async getDoctor(userId: string): Promise<Doctor | undefined> {
+    return Array.from(this.doctors.values()).find(d => d.user_id === userId);
+  }
+
+  async createDoctor(insertDoctor: InsertDoctor): Promise<Doctor> {
+    const id = randomUUID();
+    const doctor: Doctor = {
+      ...insertDoctor,
+      id,
+      created_at: new Date(),
+    };
+    this.doctors.set(id, doctor);
+    return doctor;
   }
 
   // Patient operations
@@ -93,15 +156,11 @@ export class MemStorage implements IStorage {
   }
 
   async getPatientByUserId(userId: string): Promise<Patient | undefined> {
-    return Array.from(this.patients.values()).find(
-      (patient) => patient.userId === userId,
-    );
+    return Array.from(this.patients.values()).find(p => p.user_id === userId);
   }
 
   async getPatientsByDoctorId(doctorId: string): Promise<Patient[]> {
-    return Array.from(this.patients.values()).filter(
-      (patient) => patient.doctorId === doctorId,
-    );
+    return Array.from(this.patients.values()).filter(p => p.doctor_id === doctorId);
   }
 
   async createPatient(insertPatient: InsertPatient): Promise<Patient> {
@@ -109,10 +168,8 @@ export class MemStorage implements IStorage {
     const patient: Patient = {
       ...insertPatient,
       id,
-      createdAt: new Date(),
-      treatmentStartDate: new Date(),
-      phase: 'intensive',
-      medicationReminder: true,
+      created_at: new Date(),
+      updated_at: new Date(),
     };
     this.patients.set(id, patient);
     return patient;
@@ -120,19 +177,45 @@ export class MemStorage implements IStorage {
 
   async updatePatient(id: string, patientUpdate: Partial<Patient>): Promise<Patient> {
     const existing = this.patients.get(id);
-    if (!existing) {
-      throw new Error('Patient not found');
-    }
-    const updated = { ...existing, ...patientUpdate };
+    if (!existing) throw new Error('Patient not found');
+    const updated = { ...existing, ...patientUpdate, updated_at: new Date() };
     this.patients.set(id, updated);
     return updated;
   }
 
+  // Regimen operations
+  async getActiveRegimenByPatientId(patientId: string): Promise<Regimen | undefined> {
+    return Array.from(this.regimens.values()).find(r => r.patient_id === patientId && r.is_active);
+  }
+
+  async getRegimensByPatientId(patientId: string): Promise<Regimen[]> {
+    return Array.from(this.regimens.values())
+      .filter(r => r.patient_id === patientId)
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
+  }
+
+  async createRegimen(insertRegimen: InsertRegimen): Promise<Regimen> {
+    const id = randomUUID();
+    const regimen: Regimen = {
+      ...insertRegimen,
+      id,
+      created_at: new Date(),
+    };
+    this.regimens.set(id, regimen);
+    return regimen;
+  }
+
+  async updateRegimen(id: string, regimenUpdate: Partial<Regimen>): Promise<Regimen> {
+    const existing = this.regimens.get(id);
+    if (!existing) throw new Error('Regimen not found');
+    const updated = { ...existing, ...regimenUpdate };
+    this.regimens.set(id, updated);
+    return updated;
+  }
+
   // Medication operations
-  async getMedicationsByPatientId(patientId: string): Promise<Medication[]> {
-    return Array.from(this.medications.values()).filter(
-      (medication) => medication.patientId === patientId,
-    );
+  async getMedicationsByRegimenId(regimenId: string): Promise<Medication[]> {
+    return Array.from(this.medications.values()).filter(m => m.regimen_id === regimenId);
   }
 
   async createMedication(insertMedication: InsertMedication): Promise<Medication> {
@@ -140,7 +223,7 @@ export class MemStorage implements IStorage {
     const medication: Medication = {
       ...insertMedication,
       id,
-      createdAt: new Date(),
+      created_at: new Date(),
     };
     this.medications.set(id, medication);
     return medication;
@@ -149,17 +232,17 @@ export class MemStorage implements IStorage {
   // Complaint operations
   async getComplaintsByPatientId(patientId: string): Promise<Complaint[]> {
     return Array.from(this.complaints.values())
-      .filter((complaint) => complaint.patientId === patientId)
-      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+      .filter(c => c.patient_id === patientId)
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
   async getComplaintsByDoctorId(doctorId: string): Promise<Complaint[]> {
-    const patients = await this.getPatientsByDoctorId(doctorId);
-    const patientIds = patients.map(p => p.id);
+    const doctorPatients = await this.getPatientsByDoctorId(doctorId);
+    const patientIds = doctorPatients.map(p => p.id);
     
     return Array.from(this.complaints.values())
-      .filter((complaint) => patientIds.includes(complaint.patientId))
-      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+      .filter(c => patientIds.includes(c.patient_id))
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
   async createComplaint(insertComplaint: InsertComplaint): Promise<Complaint> {
@@ -167,9 +250,9 @@ export class MemStorage implements IStorage {
     const complaint: Complaint = {
       ...insertComplaint,
       id,
-      status: 'pending',
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      status: 'new',
+      created_at: new Date(),
+      updated_at: new Date(),
     };
     this.complaints.set(id, complaint);
     return complaint;
@@ -177,10 +260,8 @@ export class MemStorage implements IStorage {
 
   async updateComplaint(id: string, complaintUpdate: Partial<Complaint>): Promise<Complaint> {
     const existing = this.complaints.get(id);
-    if (!existing) {
-      throw new Error('Complaint not found');
-    }
-    const updated = { ...existing, ...complaintUpdate, updatedAt: new Date() };
+    if (!existing) throw new Error('Complaint not found');
+    const updated = { ...existing, ...complaintUpdate, updated_at: new Date() };
     this.complaints.set(id, updated);
     return updated;
   }
@@ -188,8 +269,8 @@ export class MemStorage implements IStorage {
   // Lab Result operations
   async getLabResultsByPatientId(patientId: string): Promise<LabResult[]> {
     return Array.from(this.labResults.values())
-      .filter((result) => result.patientId === patientId)
-      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+      .filter(l => l.patient_id === patientId)
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
   async createLabResult(insertLabResult: InsertLabResult): Promise<LabResult> {
@@ -197,7 +278,8 @@ export class MemStorage implements IStorage {
     const labResult: LabResult = {
       ...insertLabResult,
       id,
-      createdAt: new Date(),
+      status: 'pending',
+      created_at: new Date(),
     };
     this.labResults.set(id, labResult);
     return labResult;
@@ -206,14 +288,14 @@ export class MemStorage implements IStorage {
   // Appointment operations
   async getAppointmentsByPatientId(patientId: string): Promise<Appointment[]> {
     return Array.from(this.appointments.values())
-      .filter((appointment) => appointment.patientId === patientId)
-      .sort((a, b) => (b.scheduledAt?.getTime() || 0) - (a.scheduledAt?.getTime() || 0));
+      .filter(a => a.patient_id === patientId)
+      .sort((a, b) => (a.scheduled_at?.getTime() || 0) - (b.scheduled_at?.getTime() || 0));
   }
 
   async getAppointmentsByDoctorId(doctorId: string): Promise<Appointment[]> {
     return Array.from(this.appointments.values())
-      .filter((appointment) => appointment.doctorId === doctorId)
-      .sort((a, b) => (a.scheduledAt?.getTime() || 0) - (b.scheduledAt?.getTime() || 0));
+      .filter(a => a.doctor_id === doctorId)
+      .sort((a, b) => (a.scheduled_at?.getTime() || 0) - (b.scheduled_at?.getTime() || 0));
   }
 
   async createAppointment(insertAppointment: InsertAppointment): Promise<Appointment> {
@@ -222,7 +304,8 @@ export class MemStorage implements IStorage {
       ...insertAppointment,
       id,
       status: 'scheduled',
-      createdAt: new Date(),
+      created_at: new Date(),
+      updated_at: new Date(),
     };
     this.appointments.set(id, appointment);
     return appointment;
@@ -230,11 +313,82 @@ export class MemStorage implements IStorage {
 
   async updateAppointment(id: string, appointmentUpdate: Partial<Appointment>): Promise<Appointment> {
     const existing = this.appointments.get(id);
-    if (!existing) {
-      throw new Error('Appointment not found');
-    }
-    const updated = { ...existing, ...appointmentUpdate };
+    if (!existing) throw new Error('Appointment not found');
+    const updated = { ...existing, ...appointmentUpdate, updated_at: new Date() };
     this.appointments.set(id, updated);
+    return updated;
+  }
+
+  // Education Post operations
+  async getEducationPosts(category?: string): Promise<EducationPost[]> {
+    const posts = Array.from(this.educationPosts.values());
+    if (category) {
+      return posts.filter(p => p.category === category);
+    }
+    return posts.sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
+  }
+
+  async getEducationPost(id: string): Promise<EducationPost | undefined> {
+    return this.educationPosts.get(id);
+  }
+
+  async createEducationPost(insertPost: InsertEducationPost): Promise<EducationPost> {
+    const id = randomUUID();
+    const post: EducationPost = {
+      ...insertPost,
+      id,
+      is_published: true,
+      created_at: new Date(),
+      updated_at: new Date(),
+    };
+    this.educationPosts.set(id, post);
+    return post;
+  }
+
+  async updateEducationPost(id: string, postUpdate: Partial<EducationPost>): Promise<EducationPost> {
+    const existing = this.educationPosts.get(id);
+    if (!existing) throw new Error('Education post not found');
+    const updated = { ...existing, ...postUpdate, updated_at: new Date() };
+    this.educationPosts.set(id, updated);
+    return updated;
+  }
+
+  // Questionnaire operations
+  async getQuestionnaire(id: string): Promise<Questionnaire | undefined> {
+    return this.questionnaires.get(id);
+  }
+
+  async getQuestionnairesByPatientId(patientId: string): Promise<Questionnaire[]> {
+    return Array.from(this.questionnaires.values())
+      .filter(q => q.patient_id === patientId)
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
+  }
+
+  async getQuestionnairesByDoctorId(doctorId: string): Promise<Questionnaire[]> {
+    const doctorPatients = await this.getPatientsByDoctorId(doctorId);
+    const patientIds = doctorPatients.map(p => p.id);
+    
+    return Array.from(this.questionnaires.values())
+      .filter(q => patientIds.includes(q.patient_id))
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
+  }
+
+  async createQuestionnaire(insertQuestionnaire: InsertQuestionnaire): Promise<Questionnaire> {
+    const id = randomUUID();
+    const questionnaire: Questionnaire = {
+      ...insertQuestionnaire,
+      id,
+      created_at: new Date(),
+    };
+    this.questionnaires.set(id, questionnaire);
+    return questionnaire;
+  }
+
+  async updateQuestionnaire(id: string, questionnaireUpdate: Partial<Questionnaire>): Promise<Questionnaire> {
+    const existing = this.questionnaires.get(id);
+    if (!existing) throw new Error('Questionnaire not found');
+    const updated = { ...existing, ...questionnaireUpdate };
+    this.questionnaires.set(id, updated);
     return updated;
   }
 }

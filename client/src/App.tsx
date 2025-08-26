@@ -11,6 +11,12 @@ import Questionnaire from "@/pages/questionnaire";
 import Complaints from "@/pages/complaints";
 import LabResults from "@/pages/lab-results";
 import Appointments from "@/pages/appointments";
+import Education from "@/pages/education";
+import EducationDetail from "@/pages/education-detail";
+import Reminders from "@/pages/reminders";
+import Community from "@/pages/community";
+import DoctorPatients from "@/pages/doctor-patients";
+import DoctorPatientDetail from "@/pages/doctor-patient-detail";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ 
@@ -78,10 +84,46 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
+      <Route path="/patient/education">
+        <ProtectedRoute requiredRole="patient">
+          <Education />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/education/:id">
+        <ProtectedRoute requiredRole="patient">
+          <EducationDetail />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/reminders">
+        <ProtectedRoute requiredRole="patient">
+          <Reminders />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/community">
+        <ProtectedRoute requiredRole="patient">
+          <Community />
+        </ProtectedRoute>
+      </Route>
+      
       {/* Doctor Routes */}
       <Route path="/doctor">
         <ProtectedRoute requiredRole="doctor">
           <DoctorDashboard />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/doctor/patients">
+        <ProtectedRoute requiredRole="doctor">
+          <DoctorPatients />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/doctor/patients/:id">
+        <ProtectedRoute requiredRole="doctor">
+          <DoctorPatientDetail />
         </ProtectedRoute>
       </Route>
       

@@ -1,0 +1,63 @@
+Kamu adalah developer utama untuk aplikasi SihatTB yang dibangun dengan React + Express (FULLSTACK_JS) dan Supabase. Lengkapilah aplikasi agar seluruh fitur untuk pasien dan dokter berfungsi sesuai desain Figma dan spesifikasi produk.
+
+1. **Struktur peran:**
+   - Implementasikan dua peran utama: `patient` dan `doctor`. Simpan peran di tabel Supabase `profiles.role`.
+   - Buat rute terpisah di frontend: `/patient/*` untuk pasien dan `/doctor/*` untuk dokter. Pastikan middleware autentikasi memeriksa JWT dan `role` untuk mengarahkan pengguna ke dasbor yang sesuai. Jangan memaksa fallback ke pasien jika role dokter belum memiliki baris di tabel `doctors`.
+
+2. **Dasbor pasien:**
+   - Halaman `/patient` menampilkan empat modul (Promotif, Preventif, Kuratif, Rehabilitatif) dengan gaya grid seperti Figma. Klik setiap modul harus menuju halaman fitur masing‑masing.
+   - Implementasikan komponen progress pengobatan (menghitung hari dari start regimen; gunakan data `regimens.start_date` dan `end_date`).
+   - Buat “Aksi Cepat”:  
+     - **Kuesioner** – Form multi-langkah (gejala fisik, riwayat TB, kondisi sosial, kepatuhan, kesehatan mental) dengan radio/checkbox. Simpan hasil di tabel `questionnaire_responses` dan kirim notifikasi ke dokter.  
+     - **Keluhan** – Form teks yang menulis keluhan ke tabel `complaints` (field: patient_id, text, status default `new`, timestamp). Tampilkan riwayat keluhan pasien dengan status.  
+     - **Hasil Lab** – Halaman yang memanggil Supabase `lab_results` untuk menampilkan daftar hasil pemeriksaan (nama tes, tanggal, status). Klik item menghasilkan signed URL (`/api/files/signed-url`) untuk mengunduh file dari bucket `medical_files`.  
+     - **Jadwal** – Halaman menampilkan daftar jadwal kontrol pasien (tabel `appointments`). Berikan ikon status (scheduled/done/cancelled) dan info lokasi.  
+
+3. **Modul edukasi (Promotif):**
+   - Buat halaman `/patient/education` yang memuat konten edukasi dari tabel `education_posts` (title, body, category, cover_url). Implementasikan list dan detail view, search, serta filter berdasarkan kategori (promotif, preventif, kuratif, rehabilitatif).
+   - Jaga aksesibilitas: perbesar ukuran font, gunakan spacing 8px.
+
+4. **Modul preventif (Pengingat obat):**
+   - Buat halaman `/patient/reminders` untuk menambah, mengedit, menghapus pengingat minum obat. Simpan di local storage (untuk notifikasi client-side) dan opsional di tabel `reminders` (patient_id, title, time, regimen_reference).  
+   - Implementasikan PWA push notifications (gunakan Notification API & Service Worker) agar pasien menerima pengingat di iOS/Android; fallback ke alert jika notifikasi tidak diizinkan.
+
+5. **Modul kuratif (Kuesioner):**
+   - Gunakan react-hook-form + zod untuk validasi; berikan progress bar 1/5, tombol Next/Back. Hasil disimpan di tabel `questionnaire_responses` dengan JSON payload (step, answers) dan flagged jika pasien menjawab gejala berat atau kepatuhan rendah.
+
+6. **Modul rehabilitatif (Community & support):**
+   - Buat halaman `/patient/community` untuk konten rehabilitatif (artikel pemulihan, forum komunitas TB). Data bisa diambil dari tabel `education_posts` kategori `community` atau `rehabilitatif`.  
+   - Opsional: integrasi komentar (tabel `comments`) dan suka.
+
+7. **Kelola hasil lab & rontgen (dokter):**
+   - Buat halaman `/doctor/patients/:id/lab-results` dimana dokter bisa mengunggah file PDF/JPG ke bucket `medical_files` (pakai Supabase Storage). Insert metadata ke tabel `lab_results` (patient_id, test_name, result_text, taken_at, file_path).  
+   - Tampilkan daftar hasil dan link signed URL untuk diunduh. Pastikan RLS membatasi pasien hanya melihat milik sendiri, dokter hanya pasien yang ia tangani.
+
+8. **Jadwal kontrol (dokter & pasien):**
+   - Buat tabel `appointments` (id, patient_id, scheduled_at, location, purpose, status).  
+   - Di `/doctor/patients/:id/appointments`, dokter menambah/edit jadwal; ubah status (scheduled, done, missed).  
+   - Di pasien, tampilkan jadwal mendatang dan notifikasi reminder (H‑1) via push.
+
+9. **Pengelolaan pasien oleh dokter:**
+   - Dokter harus bisa melihat daftar pasien (dengan searching & filter) di `/doctor/patients`.  
+   - Halaman detail pasien menunjukkan profil, regimen, kepatuhan (ambil dari `adherence_logs`, buat kalender warna: green= taken, yellow= late, red= missed).  
+   - Fitur menambah regimen: form (start_date, end_date, nama regimen, phase) simpan ke tabel `regimens`. Pastikan hanya satu regimen aktif per pasien.  
+
+10. **Authentikasi & RLS:**
+    - Pastikan semua tabel sensitif (patients, regimens, adherence_logs, lab_results, appointments, complaints) memiliki Row Level Security: pasien hanya melihat datanya, dokter hanya melihat pasien yang doctor_id‑nya cocok dengan profiles.user_id.  
+    - Hindari fallback ke pasien jika data dokter belum ada; tampilkan error jelas “Akun dokter belum dikonfigurasi”.
+
+11. **UI & PWA:**
+    - Pastikan manifest.json lengkap (name, short_name, icons, display: standalone).  
+    - Sertakan file `apple-touch-icon.png` dan meta tag `apple-mobile-web-app-capable=yes` untuk iOS.  
+    - Gunakan Tailwind grid/flex, ikon lucide-react, dan komponen re-usable (Card, Button, Modal).  
+    - Perbaiki navigasi: setiap halaman harus punya tombol Back dan breadcrumb.  
+
+12. **Testing & seed data:**
+    - Buat fungsi seed data (3 pasien dummy, 1 dokter, sample regimen, keluhan, hasil lab, jadwal) dalam script `server/seed.ts` yang dapat dijalankan sekali (via `npm run seed`).  
+    - Tulis unit test (Jest) untuk util functions (e.g., date calculations) dan integration test untuk API routes (e.g., invite patient, sign in, read RLS-protected data).
+
+13. **Include documentation:**
+    - Update README.md dengan cara menjalankan local (`npm install`, `npm run dev`), cara mengisi .env, petunjuk Supabase (mengaktifkan Email provider, RLS policies), serta cara instal PWA di iOS (Add to Home Screen).  
+    - Berikan panduan singkat bagi pasien dan dokter: alur login, fitur yang tersedia.
+
+Dengan instruksi ini, lanjutkan coding pada Replit hingga semua halaman dan fitur berjalan sesuai spesifikasi. Pastikan tampilannya selaras dengan desain Figma (tema biru‑hijau lembut) dan dapat di‑install sebagai aplikasi PWA di iPhone. Jangan gunakan Next.js; tetap gunakan React + Express sesuai environment Fullstack JS.
