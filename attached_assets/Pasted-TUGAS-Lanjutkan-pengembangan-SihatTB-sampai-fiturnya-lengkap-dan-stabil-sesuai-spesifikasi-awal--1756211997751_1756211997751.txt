@@ -1,0 +1,244 @@
+TUGAS: Lanjutkan pengembangan *SihatTB* sampai fiturnya lengkap dan stabil sesuai spesifikasi awal. Fokus pada: (1) skema database + RLS, (2) endpoint server (signed URL, upload, invite), (3) wizard kuesioner 5 langkah, (4) upload & akses hasil lab untuk dokter/pasien, (5) PWA notifications dasar, (6) seed data yang cukup, (7) perbaikan error schema & auth (401/redirect role). Dokumentasikan hasil audit & perubahan.
+
+TECH: React + Express (FULLSTACK_JS) + Supabase. Jangan hardcode secrets; gunakan env:
+- Client: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SIHAT_URL
+- Server: SUPABASE_URL, SUPABASE_SERVICE_ROLE
+- (Opsional push) VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
+
+====================================================
+A. PERBAIKI SKEMA DATABASE & RLS (SQL MIGRATIONS)
+====================================================
+Buat/melengkapi tabel yang belum ada dan aktifkan RLS + policy aman. Siapkan file SQL migrasi (mis. `server/sql/2025-08-setup.sql`) dan jalankan via Supabase. Gunakan tipe & constraint berikut:
+
+-- EDUCATION
+create table if not exists public.education_posts (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  body text not null,
+  category text check (category in ('edukasi','pencegahan','gizi','community','rehabilitatif')) default 'edukasi',
+  cover_url text,
+  created_at timestamptz default now()
+);
+alter table public.education_posts enable row level security;
+-- read publik
+create policy edu_read_public on public.education_posts
+for select using (true);
+
+-- QUESTIONNAIRES
+create table if not exists public.questionnaire_responses (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  step int not null check (step between 1 and 5),
+  answers jsonb not null,
+  created_at timestamptz default now()
+);
+alter table public.questionnaire_responses enable row level security;
+
+-- ADHERENCE
+create table if not exists public.adherence_logs (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  "date" date not null,
+  taken boolean not null default false,
+  note text
+);
+alter table public.adherence_logs enable row level security;
+
+-- REGIMENS
+create table if not exists public.regimens (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  regimen_name text not null,
+  phase text check (phase in ('intensif','lanjutan')) default 'intensif',
+  start_date date not null,
+  end_date date
+);
+alter table public.regimens enable row level security;
+
+-- APPOINTMENTS
+create table if not exists public.appointments (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  scheduled_at timestamptz not null,
+  location text,
+  purpose text,
+  status text check (status in ('scheduled','done','missed','cancelled')) default 'scheduled',
+  created_at timestamptz default now()
+);
+alter table public.appointments enable row level security;
+
+-- LAB RESULTS
+create table if not exists public.lab_results (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  test_name text not null,
+  result text,
+  taken_at date,
+  file_path text not null,
+  created_at timestamptz default now()
+);
+alter table public.lab_results enable row level security;
+
+-- OPTIONAL reminders (boleh local only, tapi siapkan tabel)
+create table if not exists public.reminders (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  title text not null,
+  time time not null,
+  active boolean default true
+);
+alter table public.reminders enable row level security;
+
+-- RLS POLICIES GENERIK BERDASAR patient_id:
+-- pasien: akses baris dengan patient_id miliknya
+-- dokter: akses baris pasien yang doctor_id mengarah ke dokter tsb
+-- NOTE: gunakan ulang pola ini untuk: questionnaire_responses, adherence_logs, regimens, appointments, lab_results, reminders
+
+do $$
+declare t text;
+begin
+  foreach t in array ['questionnaire_responses','adherence_logs','regimens','appointments','lab_results','reminders']
+  loop
+    execute format('
+      create policy %I_patient_select on public.%I
+      for select using (
+        exists(select 1 from public.patients p where p.id = %I.patient_id and p.user_id = auth.uid())
+      );', t||'_pat_sel', t, t);
+
+    execute format('
+      create policy %I_patient_ins on public.%I
+      for insert with check (
+        exists(select 1 from public.patients p where p.id = %I.patient_id and p.user_id = auth.uid())
+      );', t||'_pat_ins', t, t);
+
+    execute format('
+      create policy %I_doctor_select on public.%I
+      for select using (
+        exists(
+          select 1 from public.patients p
+          join public.doctors d on p.doctor_id = d.id
+          where p.id = %I.patient_id and d.user_id = auth.uid()
+        )
+      );', t||'_doc_sel', t, t);
+
+    execute format('
+      create policy %I_doctor_ins on public.%I
+      for insert with check (
+        exists(
+          select 1 from public.patients p
+          join public.doctors d on p.doctor_id = d.id
+          where p.id = %I.patient_id and d.user_id = auth.uid()
+        )
+      );', t||'_doc_ins', t, t);
+  end loop;
+end $$;
+
+-- FIX: hapus referensi "profiles.email". Jangan gunakan kolom itu.
+-- Jika code membutuhkan email, JOIN dengan auth.users.email.
+-- Alternatif: kalau mau denormalisasi, tambah kolom email di profiles lalu isi dari auth.users (opsional, tapi default: ubah code agar JOIN ke auth.users).
+
+Catat di README langkah menjalankan migrasi ini.
+
+====================================================
+B. BACKEND: ENDPOINTS WAJIB
+====================================================
+Lokasi: `server/index.ts` (atau folder routes/controllers sesuai struktur sekarang). Tambahkan:
+
+1) Auth middleware (perbaiki 401):
+- Baca token dari header Authorization: Bearer <access_token>.
+- Verifikasi dengan Supabase Admin: `supabase.auth.getUser(token)`.
+- `req.user = user;` Jika tidak valid → 401.
+- Juga siapkan helper `requireDoctor` untuk memastikan user adalah dokter (cek profiles.role == 'doctor').
+
+2) POST /api/files/signed-url
+- Body: { path: string, expiresIn?: number (default 300 detik) }
+- Gunakan client SERVICE_ROLE di server, `storage.from('medical_files').createSignedUrl(path, expiresIn)`.
+- Response: { url }.
+- Cek RLS: hanya izinkan jika peminta adalah pemilik (pasien) atau dokter yang menangani pasien dari file_path (konvensi path `patientId/filename` → cek keterkaitan).
+
+3) POST /api/files/upload  (dokter saja)
+- multipart/form-data (field: `file`) + body JSON { patientId, testName, takenAt? }.
+- Upload ke `medical_files` path: `${patientId}/${Date.now()}_${originalName}`.
+- Insert row ke `lab_results` (patient_id, test_name, taken_at, file_path).
+- Response: { id, file_path }.
+- Validasi: `requireDoctor` dan hanya boleh jika dokter tsb menangani patientId.
+
+4) POST /api/auth/invite  (dokter saja)
+- Body: { email, name?, password? }.
+- Gunakan `supabase.auth.admin.createUser({ email, password, email_confirm: true })` (SERVICE_ROLE).
+- Buat `profiles` (role='patient', name) & `patients` (user_id user baru, doctor_id dokter pemanggil).
+- Kembalikan { userId }.
+- Tangani kasus user sudah ada → respon 409.
+
+Tambahkan CORS origin sesuai domain Replit app.
+
+====================================================
+C. FRONTEND: FITUR YANG HARUS DILENGKAPI
+====================================================
+1) Redirect role pasca login
+- Ambil `user` via `supabase.auth.getUser()`, fetch `profiles.role`.
+- if 'doctor' → navigate('/doctor'); if 'patient' → navigate('/patient'); jika belum ada profile → halaman pemilihan peran (jangan fallback otom. ke patient).
+- Untuk 'doctor' tanpa row di `doctors`, arahkan ke onboarding profil dokter (form name, facility) lalu simpan.
+
+2) Wizard Kuesioner 5 langkah
+- Rute: `/patient/questionnaire`.
+- Komponen multi-step (react-hook-form + zod), progress 1/5.
+- Simpan tiap langkah (atau di akhir) ke `questionnaire_responses` (patient_id, step, answers JSON).
+- Tampilkan ringkasan pada selesai.
+
+3) Halaman Dokter → Upload & Lihat hasil lab
+- Rute dokter: `/doctor/patients/:id/lab-results`.
+- Form upload (file + testName + tanggal). Panggil `/api/files/upload`.
+- Daftar hasil lab pasien; tombol “Unduh” memanggil `/api/files/signed-url` dan buka URL.
+
+4) Jadwal & Keluhan
+- Pasien `/patient/appointments`: list jadwal (status badge).
+- Dokter `/doctor/patients/:id/appointments`: CRUD.
+- Pasien `/patient/complaints`: buat keluhan, list status. Dokter bisa ubah status di halaman detail pasien.
+
+5) PWA Notifications (minimal viable)
+- Di client: minta izin Notification API; jika granted, tampilkan reminder lokal untuk `reminders.time` saat app terbuka.
+- Siapkan struktur Web Push (opsional, jika env VAPID_* tersedia):
+  - service worker: event 'push' → showNotification.
+  - endpoint server `/api/notifications/subscribe` untuk simpan subscription.
+  - gunakan `web-push` di server (hanya jika VAPID keys ada); jika tidak ada, fallback ke reminder lokal.
+
+6) UI/UX & Navigasi
+- Setiap halaman punya tombol Back (`navigate(-1)`; fallback ke root role).
+- Sesuaikan typografi/spacing/ikon dengan Figma; mobile-first.
+
+====================================================
+D. SEED DATA & SCRIPTS
+====================================================
+- Lengkapi `server/seed.ts`:
+  - 1 dokter (jika belum ada), 1 pasien terkait, 3 `education_posts`, 1 `appointment`, 1 `complaint`, 1 `lab_results` dummy (tanpa file real), 1 regimen.
+- Tambahkan npm script: `"seed": "tsx server/seed.ts"`.
+- Dokumentasikan cara menjalankan seed di README.
+
+====================================================
+E. PERBAIKI ERROR 'profiles.email' & QUERY YANG TIDAK ADA KOLUMNYA
+====================================================
+- Cari semua referensi ke `profiles.email` di codebase; ganti menjadi JOIN ke `auth.users.email` atau tampilkan email dari `supabase.auth.getUser()` di client.
+- Pastikan tidak ada migrasi yang menambah kolom itu; kita hindari duplikasi email.
+
+====================================================
+F. PERBAIKI 401 UNAUTHORIZED
+====================================================
+- Pastikan client menyertakan `Authorization: Bearer <access_token>` saat memanggil endpoint server.
+- Middleware server memverifikasi token via Admin `auth.getUser(token)`.
+- Pastikan CORS mengizinkan origin app.
+- Tambahkan pesan error yang jelas untuk debugging (role missing, token invalid, RLS denied).
+
+====================================================
+G. UJI MANUAL & CATATAN AUDIT
+====================================================
+Buatkan checklist pengujian & jalankan:
+- Login dokter → redirect ke /doctor; daftar pasien tampil; upload hasil lab → pasien bisa unduh via signed URL.
+- Login pasien → redirect ke /patient; isi kuesioner; kirim keluhan; lihat jadwal; lihat hasil lab.
+- Reminder tampil (local notification) jika diaktifkan.
+- PWA iOS: Add to Home Screen; app berjalan standalone.
+
+Tuliskan di README:
+- Perubahan skema/RLS (file SQL), endpoint baru, cara uji tiap fitur, dan TODO kecil tersisa (jika ada).
+
+SELESAIKAN bertahap (commit/step jelas). Setelah tiap bagian, jalankan app dan verifikasi rute kunci dan akses data sesuai peran.

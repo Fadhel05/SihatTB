@@ -114,8 +114,8 @@ export class MemStorage implements IStorage {
     return Array.from(this.profiles.values()).find(p => p.email === email);
   }
 
-  async createProfile(insertProfile: InsertProfile): Promise<Profile> {
-    const id = randomUUID();
+  async createProfile(insertProfile: InsertProfile & { id?: string }): Promise<Profile> {
+    const id = insertProfile.id || randomUUID();
     const profile: Profile = {
       ...insertProfile,
       id,
@@ -394,3 +394,31 @@ export class MemStorage implements IStorage {
 }
 
 export const storage = new MemStorage();
+
+// Add mock users for testing
+const addMockUsers = async () => {
+  try {
+    // Create mock patient profile
+    await storage.createProfile({
+      id: 'patient-user-1',
+      email: 'sari.patient@email.com',
+      full_name: 'Sari Maharani',
+      role: 'patient',
+    });
+    
+    // Create mock doctor profile
+    await storage.createProfile({
+      id: 'doctor-user-1', 
+      email: 'dr.sihat@hospital.com',
+      full_name: 'Dr. Sihat Permana',
+      role: 'doctor',
+    });
+    
+    console.log('Mock users added for testing');
+  } catch (error) {
+    // Users might already exist
+  }
+};
+
+// Initialize mock users
+addMockUsers();

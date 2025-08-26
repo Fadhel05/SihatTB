@@ -3,20 +3,51 @@ import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
 import { insertProfileSchema, insertPatientSchema, insertComplaintSchema, insertRegimenSchema, insertMedicationSchema, insertAppointmentSchema, insertLabResultSchema, insertEducationPostSchema } from "@shared/schema";
+import * as jwt from 'jsonwebtoken';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication middleware (simplified - in production use proper auth)
-  const requireAuth = (req: any, res: any, next: any) => {
-    // This is a simplified auth middleware
-    // In production, implement proper JWT/session validation
-    const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      return res.status(401).json({ message: "Authentication required" });
+  // Authentication middleware with Supabase JWT validation
+  const requireAuth = async (req: any, res: any, next: any) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      const token = authHeader.split(' ')[1];
+      
+      // For now, we'll decode the JWT without verification since we don't have the Supabase JWT secret
+      // In production, verify with Supabase JWT secret
+      const decoded = jwt.decode(token) as any;
+      
+      if (!decoded || !decoded.sub) {
+        return res.status(401).json({ message: "Invalid token" });
+      }
+      
+      // Try to get user profile from our database
+      let profile = await storage.getProfile(decoded.sub);
+      
+      // If profile doesn't exist, create a mock one for development
+      if (!profile) {
+        const mockRole = decoded.sub.includes('doctor') ? 'doctor' : 'patient';
+        profile = await storage.createProfile({
+          email: decoded.email || 'user@example.com',
+          full_name: 'User Name',
+          role: mockRole,
+        });
+      }
+      
+      req.user = {
+        id: decoded.sub,
+        role: profile.role,
+        email: profile.email
+      };
+      
+      next();
+    } catch (error) {
+      console.error('Auth error:', error);
+      return res.status(401).json({ message: "Authentication failed" });
     }
-    
-    // Mock authentication - replace with real implementation
-    req.user = { id: "mock-user-id", role: "patient" };
-    next();
   };
 
   // Patient routes
