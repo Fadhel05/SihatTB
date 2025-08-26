@@ -17,6 +17,8 @@ import Education from "@/pages/education";
 import EducationDetail from "@/pages/education-detail";
 import Reminders from "@/pages/reminders";
 import Community from "@/pages/community";
+import IslamicHealth from "@/pages/islamic-health";
+import FastingGuide from "@/pages/fasting-guide";
 import DoctorPatients from "@/pages/doctor-patients";
 import DoctorPatientDetail from "@/pages/doctor-patient-detail";
 import NotFound from "@/pages/not-found";
@@ -129,6 +131,18 @@ function Router() {
       <Route path="/patient/community">
         <ProtectedRoute requiredRole="patient">
           <Community />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/islamic-health">
+        <ProtectedRoute requiredRole="patient">
+          <IslamicHealth />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/fasting-guide">
+        <ProtectedRoute requiredRole="patient">
+          <FastingGuide />
         </ProtectedRoute>
       </Route>
       

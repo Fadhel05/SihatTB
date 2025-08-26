@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Architects+Daughter&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -54,6 +56,11 @@
   --sihat-blue: hsl(199 89% 48%);
   --sihat-teal: hsl(172 66% 50%);
   --sihat-dark-blue: hsl(201 91% 31%);
+  
+  /* Islamic/Arabic styling */
+  --islamic-green: hsl(159 84% 39%);
+  --islamic-gold: hsl(45 93% 47%);
+  --arabic-spacing: 1.8;
 }
 
 .dark {
@@ -122,6 +129,27 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* Islamic/Arabic Typography */
+.font-arabic {
+  font-family: 'Amiri', 'Times New Roman', serif;
+  line-height: var(--arabic-spacing);
+  direction: rtl;
+}
+
+.islamic-gradient {
+  background: linear-gradient(135deg, var(--islamic-green) 0%, var(--sihat-teal) 100%);
+}
+
+.arabic-text {
+  font-size: 1.25rem;
+  line-height: 2;
+  text-align: right;
+}
+
+.font-heading {
+  font-family: 'Architects Daughter', cursive;
 }
 
 @keyframes slideUp {

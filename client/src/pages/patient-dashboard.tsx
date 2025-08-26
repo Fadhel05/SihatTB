@@ -67,6 +67,13 @@ export default function PatientDashboard() {
       color: 'from-purple-400 to-purple-500',
       path: '/patient/community',
     },
+    {
+      title: 'Kesehatan Islam',
+      subtitle: 'Spiritual & Doa',
+      icon: Heart,
+      color: 'from-emerald-400 to-emerald-500',
+      path: '/patient/islamic-health',
+    },
   ];
 
   const quickActions = [
@@ -74,6 +81,7 @@ export default function PatientDashboard() {
     { title: 'Keluhan', icon: MessageSquare, color: 'text-orange-500', path: '/patient/complaints' },
     { title: 'Hasil Lab', icon: FileText, color: 'text-purple-500', path: '/patient/lab-results' },
     { title: 'Jadwal', icon: Calendar, color: 'text-green-500', path: '/patient/appointments' },
+    { title: 'Doa Kesehatan', icon: Heart, color: 'text-emerald-500', path: '/patient/islamic-health' },
   ];
 
   if (patientLoading) {

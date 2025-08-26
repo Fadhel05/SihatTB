@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BackButton } from "@/components/back-button";
 import { SihatButton } from "@/components/sihat-button";
-import { Plus, Clock, Trash2, Bell, BellOff } from "lucide-react";
+import { Plus, Clock, Trash2, Bell, BellOff, Heart, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { calculatePrayerTimes, getNextPrayer, getIslamicTimeGuidance, getIslamicMotivation, PRAYER_NAMES } from "@/lib/islamic-utils";
 
 interface Reminder {
   id: string;
@@ -25,7 +26,13 @@ export default function Reminders() {
   const [newReminder, setNewReminder] = useState({ title: "", time: "" });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [showIslamicGuidance, setShowIslamicGuidance] = useState(true);
+  const [currentTime, setCurrentTime] = useState(new Date());
   const { toast } = useToast();
+  
+  const prayerTimes = calculatePrayerTimes(currentTime);
+  const nextPrayer = getNextPrayer(prayerTimes, currentTime);
+  const timeGuidance = getIslamicTimeGuidance(currentTime);
 
   // Load reminders from localStorage
   useEffect(() => {

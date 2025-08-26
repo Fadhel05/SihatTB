@@ -500,6 +500,28 @@ async function addEducationContent() {
       author_id: "doctor-user-1",
     });
     
+    // Islamic health content
+    await storage.createEducationPost({
+      title: "Prinsip Kesehatan dalam Islam",
+      body: "Islam memberikan panduan komprehensif tentang kesehatan yang mencakup aspek fisik, mental, dan spiritual:\n\n**1. Prinsip Tawakal dan Ikhtiar**\n\"Dan barangsiapa bertawakal kepada Allah, niscaya Allah akan mencukupkan (keperluan)nya.\" (QS. At-Talaq: 3)\n\nDalam pengobatan TB, kita diajarkan untuk:\n- Berikhtiar dengan minum obat teratur\n- Bertawakal kepada Allah atas hasil pengobatan\n- Tidak berputus asa dari rahmat Allah\n\n**2. Menjaga Kebersihan**\n\"Allah menyukai orang-orang yang bertaubat dan menyukai orang-orang yang mensucikan diri\" (QS. Al-Baqarah: 222)\n\nKebersihan dalam Islam meliputi:\n- Wudhu dan mandi secara teratur\n- Menjaga kebersihan lingkungan\n- Menghindari hal-hal yang najis\n\n**3. Pola Hidup Seimbang**\nRasulullah ﷺ bersabda: \"Tidak ada bejana yang lebih buruk diisi manusia selain perutnya\" (HR. Tirmidzi)\n\nPanduan makan dalam Islam:\n- Makan secukupnya (tidak berlebihan)\n- Memilih makanan halal dan thayyib\n- Berdoa sebelum dan sesudah makan",
+      category: "promotif",
+      author_id: "doctor-user-1",
+    });
+    
+    await storage.createEducationPost({
+      title: "Doa-doa Kesembuhan dalam Islam",
+      body: "Islam mengajarkan banyak doa yang dapat diamalkan untuk memohon kesembuhan:\n\n**1. Doa Utama untuk Kesembuhan:**\n\nاللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ وَاشْفِ أَنْتَ الشَّافِي لَا شِفَاءَ إِلَّا شِفَاؤُكَ شِفَاءً لَا يُغَادِرُ سَقَمًا\n\n\"Ya Allah, Tuhan manusia, hilangkanlah penyakit dan sembuhkanlah. Engkaulah Yang Maha Menyembuhkan, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan penyakit\" (HR. Bukhari dan Muslim)\n\n**2. Doa Sebelum Minum Obat:**\n\nبِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ\n\n\"Dengan nama Allah yang tidak ada sesuatu yang dapat membahayakan bersama nama-Nya, baik di bumi maupun di langit. Dan Dia Maha Mendengar lagi Maha Mengetahui\" (HR. Abu Dawud)\n\n**3. Ayat Syifa (Penyembuhan):**\n\nوَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ\n\n\"Dan Kami turunkan dari Al-Quran suatu yang menjadi penyembuh dan rahmat bagi orang-orang yang beriman\" (QS. Al-Isra: 82)",
+      category: "promotif",
+      author_id: "doctor-user-1",
+    });
+    
+    await storage.createEducationPost({
+      title: "Panduan Puasa untuk Pasien TB",
+      body: "Puasa adalah ibadah yang sangat dianjurkan dalam Islam, namun untuk pasien TB perlu pertimbangan khusus:\n\n**Hukum Puasa untuk Orang Sakit:**\n\nAllah SWT berfirman: \"Barangsiapa di antara kamu sakit atau dalam perjalanan, maka (iftarnya) dengan puasa sebanyak hari yang ditinggalkannya pada hari-hari lain\" (QS. Al-Baqarah: 185)\n\n**Kondisi yang Membolehkan Tidak Puasa:**\n1. Fase intensif pengobatan (2-3 bulan pertama)\n2. Kondisi TB berat dengan gejala sesak napas\n3. Efek samping obat yang berat\n4. Penurunan berat badan drastis\n\n**Panduan Puasa untuk Pasien TB Stabil:**\n1. **Konsultasi dengan Dokter:** Selalu konsultasikan terlebih dahulu\n2. **Penyesuaian Jadwal Obat:** Ubah menjadi 2x sehari (sahur dan berbuka)\n3. **Monitor Kondisi:** Perhatikan tanda-tanda lemas berlebihan\n4. **Berbuka Jika Diperlukan:** Jangan memaksakan diri\n\n**Doa Niat Puasa:**\n\nنَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هَذِهِ السَّنَةِ لِلَّهِ تَعَالَى\n\n\"Saya niat puasa besok untuk menunaikan fardhu bulan Ramadan tahun ini karena Allah Ta'ala\"\n\nIngat, menjaga kesehatan adalah amanah Allah yang harus dijaga dengan baik.",
+      category: "preventif",
+      author_id: "doctor-user-1",
+    });
+    
     console.log('Education content added successfully');
   } catch (error) {
     console.log('Error adding education content:', error.message);
