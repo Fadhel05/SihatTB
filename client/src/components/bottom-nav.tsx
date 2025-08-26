@@ -23,9 +23,7 @@ export default function BottomNav() {
           return (
             <Link key={item.path} href={item.path}>
               <button 
-                className={`flex flex-col items-center space-y-1 py-2 px-3 min-h-[44px] transition-colors ${
-                  isActive ? 'text-sihat-blue' : 'text-slate-400'
-                }`}
+                className="flex flex-col items-center space-y-1 py-2 px-3 min-h-[44px] transition-colors text-[#000000]"
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
                 {item.isSpecial ? (
