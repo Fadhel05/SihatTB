@@ -30,16 +30,32 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
       triggerHaptic('medium');
     }
 
+    // Show loading toast
+    toast({
+      title: "Membuka Sihat Voice...",
+      description: "Menghubungkan ke ChatGPT Voice Mode",
+      duration: 2000,
+    });
+
     // iOS with Shortcuts priority
     if (isIOS) {
       try {
         // Try to open iOS Shortcut first
-        window.location.href = iosShortcutUrl;
+        const shortcutOpened = window.open(iosShortcutUrl, '_self');
         
-        // Fallback to web ChatGPT after delay
+        // Fallback to web ChatGPT after delay if shortcut doesn't work
         setTimeout(() => {
-          window.open(chatgptUrl, '_blank');
-        }, 1000);
+          try {
+            const webOpened = window.open(chatgptUrl, '_blank', 'noopener,noreferrer');
+            if (!webOpened) {
+              // If popup blocked, use same tab
+              window.location.href = chatgptUrl;
+            }
+          } catch (error) {
+            // Final fallback for iOS
+            window.location.href = chatgptUrl;
+          }
+        }, 1500);
         
         return;
       } catch (error) {
@@ -49,22 +65,40 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
 
     // Direct web ChatGPT for all other cases
     try {
+      // First try opening in new tab
       const opened = window.open(chatgptUrl, '_blank', 'noopener,noreferrer');
       
-      if (!opened) {
-        // Popup blocked, use location.href
-        window.location.href = chatgptUrl;
-      } else {
-        // Show toast guide for voice mode
+      if (!opened || opened.closed || typeof opened.closed === 'undefined') {
+        // Popup blocked - show user instruction and open in same tab
         toast({
-          title: "ChatGPT Voice Mode",
-          description: "ChatGPT telah terbuka. Klik ikon mikrofon untuk memulai percakapan suara.",
+          title: "Popup Diblokir",
+          description: "Membuka ChatGPT di tab yang sama...",
+          duration: 3000,
+        });
+        
+        setTimeout(() => {
+          window.location.href = chatgptUrl;
+        }, 1000);
+      } else {
+        // Successfully opened in new tab
+        toast({
+          title: "ChatGPT Voice Mode Terbuka",
+          description: "Klik ikon mikrofon di ChatGPT untuk memulai percakapan suara.",
           duration: 4000,
         });
       }
     } catch (error) {
-      // Ultimate fallback
-      window.location.href = chatgptUrl;
+      // Ultimate fallback - open in same tab
+      console.error('Error opening ChatGPT:', error);
+      toast({
+        title: "Membuka ChatGPT...",
+        description: "Mengarahkan ke ChatGPT Voice Mode",
+        duration: 2000,
+      });
+      
+      setTimeout(() => {
+        window.location.href = chatgptUrl;
+      }, 500);
     }
   };
 

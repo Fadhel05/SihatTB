@@ -5,7 +5,18 @@ export function SihatButton() {
   const sihatUrl = import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com';
 
   const handleSihatClick = () => {
-    window.open(sihatUrl, '_blank', 'noopener,noreferrer');
+    try {
+      const opened = window.open(sihatUrl, '_blank', 'noopener,noreferrer');
+      
+      if (!opened || opened.closed || typeof opened.closed === 'undefined') {
+        // Popup blocked - open in same tab
+        window.location.href = sihatUrl;
+      }
+    } catch (error) {
+      // Fallback - open in same tab
+      console.error('Error opening Sihat URL:', error);
+      window.location.href = sihatUrl;
+    }
   };
 
   return (
