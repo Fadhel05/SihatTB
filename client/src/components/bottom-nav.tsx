@@ -1,7 +1,15 @@
 import React from 'react';
 import { Link, useLocation } from 'wouter';
-import { Home, BookOpen, MessageCircle, User } from 'lucide-react';
+import { Home, BookOpen, MessageCircle, User, LucideIcon } from 'lucide-react';
 import HexagonLogo from './hexagon-logo';
+
+interface NavItem {
+  path: string | null;
+  icon: LucideIcon | null;
+  label: string;
+  isSpecial?: boolean;
+  onClick?: () => void;
+}
 
 export default function BottomNav() {
   const [location] = useLocation();
