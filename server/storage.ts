@@ -454,5 +454,54 @@ const addMockUsers = async () => {
   }
 };
 
-// Initialize mock users
+// Initialize mock users and education content
 addMockUsers();
+addEducationContent();
+
+// Add education content
+async function addEducationContent() {
+  try {
+    // Promotif posts
+    await storage.createEducationPost({
+      title: "Apa itu Tuberkulosis (TB)?",
+      body: "Tuberkulosis (TB) adalah penyakit infeksi yang disebabkan oleh bakteri Mycobacterium tuberculosis. Penyakit ini paling sering menyerang paru-paru, namun dapat juga menyerang organ tubuh lainnya.\n\nTB merupakan salah satu dari 10 penyebab kematian tertinggi di dunia dan menjadi pembunuh utama akibat agen infeksi tunggal. Setiap tahun, sekitar 10 juta orang jatuh sakit karena TB.\n\nKabar baiknya, TB dapat disembuhkan dan dicegah. Dengan pengobatan yang tepat dan konsisten, tingkat kesembuhan TB mencapai 85-90%.",
+      category: "promotif",
+      author_id: "doctor-user-1",
+    });
+    
+    await storage.createEducationPost({
+      title: "Gejala-gejala TB yang Perlu Diwaspadai",
+      body: "Mengenali gejala TB sejak dini sangat penting untuk mendapatkan pengobatan yang tepat. Gejala utama TB paru meliputi:\n\n1. Batuk berdahak selama 2-3 minggu atau lebih\n2. Dahak bercampur darah\n3. Sesak napas dan nyeri dada\n4. Badan lemas dan mudah lelah\n5. Nafsu makan menurun\n6. Berat badan turun tanpa sebab yang jelas\n7. Demam meriang lebih dari sebulan\n8. Berkeringat malam tanpa aktivitas\n\nJika Anda mengalami gejala-gejala tersebut, segera periksakan diri ke fasilitas kesehatan terdekat.",
+      category: "promotif",
+      author_id: "doctor-user-1",
+    });
+    
+    // Preventif posts
+    await storage.createEducationPost({
+      title: "Cara Mencegah Penularan TB",
+      body: "TB dapat menular melalui udara ketika penderita TB paru batuk, bersin, atau berbicara. Berikut cara mencegah penularan TB:\n\n1. **Untuk Penderita TB:**\n   - Tutup mulut dan hidung saat batuk/bersin\n   - Gunakan masker saat berinteraksi dengan orang lain\n   - Minum obat secara teratur sesuai anjuran dokter\n   - Jangan meludah sembarangan\n\n2. **Untuk Orang Sehat:**\n   - Hindari kontak dekat dengan penderita TB aktif\n   - Jaga kebersihan dan kesehatan tubuh\n   - Konsumsi makanan bergizi\n   - Rutin berolahraga\n   - Hindari rokok dan alkohol\n\nIngat, TB dapat dicegah dengan pola hidup sehat dan lingkungan yang bersih.",
+      category: "preventif",
+      author_id: "doctor-user-1",
+    });
+    
+    // Kuratif posts
+    await storage.createEducationPost({
+      title: "Pentingnya Minum Obat TB Secara Teratur",
+      body: "Pengobatan TB memerlukan konsistensi dan kedisiplinan tinggi. Mengapa minum obat secara teratur sangat penting?\n\n1. **Membunuh Bakteri TB Secara Tuntas**\n   Bakteri TB sangat kuat dan butuh waktu lama untuk mati. Pengobatan yang tidak teratur dapat membuat bakteri menjadi kebal (resisten).\n\n2. **Mencegah Kekambuhan**\n   TB yang tidak diobati sampai tuntas dapat kambuh dan menjadi lebih sulit disembuhkan.\n\n3. **Mencegah Penularan**\n   Dalam 2-4 minggu pengobatan yang teratur, penderita TB sudah tidak menular lagi.\n\n4. **Durasi Pengobatan:**\n   - Fase intensif: 2-3 bulan (minum obat setiap hari)\n   - Fase lanjutan: 4-6 bulan (minum obat 3x seminggu)\n\nJangan pernah berhenti minum obat meskipun sudah merasa sembuh!",
+      category: "kuratif",
+      author_id: "doctor-user-1",
+    });
+    
+    // Rehabilitatif posts
+    await storage.createEducationPost({
+      title: "Pemulihan Setelah Pengobatan TB",
+      body: "Setelah menyelesaikan pengobatan TB, proses pemulihan masih perlu perhatian khusus:\n\n1. **Pola Makan Sehat:**\n   - Konsumsi makanan tinggi protein\n   - Perbanyak buah dan sayuran\n   - Minum air putih yang cukup\n\n2. **Aktivitas Fisik:**\n   - Mulai dengan olahraga ringan\n   - Latihan pernapasan\n   - Hindari aktivitas berat di awal\n\n3. **Kontrol Rutin:**\n   - Periksa kesehatan secara berkala\n   - Pantau berat badan\n   - Perhatikan gejala kekambuhan\n\nPemulihan total membutuhkan waktu 3-6 bulan setelah pengobatan selesai.",
+      category: "rehabilitatif",
+      author_id: "doctor-user-1",
+    });
+    
+    console.log('Education content added successfully');
+  } catch (error) {
+    console.log('Error adding education content:', error.message);
+  }
+}

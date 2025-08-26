@@ -31,10 +31,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!profile) {
         const mockRole = decoded.sub.includes('doctor') ? 'doctor' : 'patient';
         profile = await storage.createProfile({
+          id: decoded.sub,
           email: decoded.email || 'user@example.com',
           full_name: 'User Name',
           role: mockRole,
         });
+        
+        // If it's a patient, also create patient data
+        if (mockRole === 'patient') {
+          const patient = await storage.createPatient({
+            user_id: decoded.sub,
+            doctor_id: 'doctor-user-1', // Link to our mock doctor
+            full_name: 'User Name',
+            nik: '3201234567890000',
+            birth_date: '1990-01-01',
+            gender: 'male',
+            address: 'Alamat User',
+            phone: '081234567890',
+            emergency_contact: 'Emergency Contact',
+            emergency_phone: '081234567891',
+          });
+          
+          // Create active regimen
+          const regimen = await storage.createRegimen({
+            patient_id: patient.id,
+            name: 'TB Intensive Phase',
+            phase: 'intensive',
+            start_date: new Date(),
+            end_date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+            is_active: true,
+          });
+          
+          // Create medication
+          await storage.createMedication({
+            regimen_id: regimen.id,
+            name: 'Rifampin + Isoniazid + Ethambutol + Pyrazinamide',
+            dosage: '600mg + 300mg + 800mg + 1500mg',
+            frequency: '1x daily',
+            schedule: ['08:00'],
+            instructions: 'Diminum setelah makan pagi',
+          });
+          
+          // Patient data auto-created
+        }
       }
       
       req.user = {
