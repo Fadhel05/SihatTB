@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, integer, uuid, jsonb, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, integer, uuid, jsonb, serial, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -9,6 +9,8 @@ export const profiles = pgTable("profiles", {
   email: text("email").notNull().unique(),
   full_name: text("full_name"),
   role: text("role").notNull().$type<"patient" | "doctor">(),
+  phone: text("phone"),
+  city: text("city"),
   avatar_url: text("avatar_url"),
   created_at: timestamp("created_at").defaultNow(),
   updated_at: timestamp("updated_at").defaultNow(),
@@ -18,7 +20,10 @@ export const profiles = pgTable("profiles", {
 export const doctors = pgTable("doctors", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   user_id: uuid("user_id").references(() => profiles.id).notNull().unique(),
-  license_number: text("license_number").notNull().unique(),
+  name: text("name").notNull(),
+  facility: text("facility"),
+  sip: text("sip"), // Surat Izin Praktik
+  license_number: text("license_number"),
   specialization: text("specialization"),
   hospital: text("hospital"),
   created_at: timestamp("created_at").defaultNow(),
@@ -27,15 +32,19 @@ export const doctors = pgTable("doctors", {
 export const patients = pgTable("patients", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   user_id: uuid("user_id").references(() => profiles.id).notNull().unique(),
-  doctor_id: uuid("doctor_id").references(() => profiles.id),
+  doctor_id: uuid("doctor_id").references(() => doctors.id),
+  name: text("name").notNull(),
   full_name: text("full_name").notNull(),
+  national_id: text("national_id"), // NIK
   nik: text("nik").notNull().unique(),
   birth_date: text("birth_date").notNull(),
   gender: text("gender").$type<"male" | "female">(),
   address: text("address"),
+  city: text("city"),
   phone: text("phone"),
   emergency_contact: text("emergency_contact"),
   emergency_phone: text("emergency_phone"),
+  source: text("source").default("regular"), // 'paper_pilot' or 'regular'
   created_at: timestamp("created_at").defaultNow(),
   updated_at: timestamp("updated_at").defaultNow(),
 });
@@ -63,16 +72,18 @@ export const medications = pgTable("medications", {
   created_at: timestamp("created_at").defaultNow(),
 });
 
-// Adherence logs for medication tracking
+// Adherence logs for medication tracking (redesigned per paper spec)
 export const adherence_logs = pgTable("adherence_logs", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   patient_id: uuid("patient_id").references(() => patients.id).notNull(),
-  medication_id: uuid("medication_id").references(() => medications.id).notNull(),
-  scheduled_time: text("scheduled_time").notNull(), // "08:00"
-  scheduled_date: text("scheduled_date").notNull(), // "2025-01-27"
-  taken_at: timestamp("taken_at"),
-  status: text("status").$type<"taken" | "missed" | "late">().default("missed"),
+  date: text("date").notNull(), // "2025-01-27"
+  dose_taken: boolean("dose_taken").default(false),
+  taken_at: text("taken_at"), // time "14:30" when taken
   notes: text("notes"),
+  medication_id: uuid("medication_id").references(() => medications.id),
+  scheduled_time: text("scheduled_time"), // "08:00"
+  status: text("status").$type<"taken" | "missed" | "late">().default("missed"),
+  source: text("source").default("regular"), // 'paper_pilot' or 'regular'
   created_at: timestamp("created_at").defaultNow(),
 });
 
@@ -87,14 +98,15 @@ export const reminders = pgTable("reminders", {
   created_at: timestamp("created_at").defaultNow(),
 });
 
-// Questionnaire responses with step tracking
+// Questionnaire responses with step tracking (per paper spec)
 export const questionnaire_responses = pgTable("questionnaire_responses", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   patient_id: uuid("patient_id").references(() => patients.id).notNull(),
-  step: text("step").notNull(), // "symptoms", "history", "social", "adherence", "mental"
-  answers: jsonb("answers").notNull(),
+  step: integer("step").notNull(), // 1-5 as per paper: gejala fisik, riwayat kesehatan, kondisi sosial, kepatuhan obat, status mental
+  payload: jsonb("payload").notNull(), // JSON with answers
   is_flagged: boolean("is_flagged").default(false), // if severe symptoms or low adherence
-  completed_at: timestamp("completed_at").defaultNow(),
+  source: text("source").default("regular"), // 'paper_pilot' or 'regular'
+  created_at: timestamp("created_at").defaultNow(),
 });
 
 export const complaints = pgTable("complaints", {
@@ -112,12 +124,16 @@ export const complaints = pgTable("complaints", {
 export const lab_results = pgTable("lab_results", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   patient_id: uuid("patient_id").references(() => patients.id).notNull(),
+  kind: text("kind").$type<"AFB" | "CXR" | "GeneXpert" | "Culture" | "Blood">().notNull(), // Test type as per paper
   test_name: text("test_name").notNull(),
   result_text: text("result_text"),
-  file_path: text("file_path"), // path in Supabase Storage
+  storage_path: text("storage_path"), // path in Supabase Storage
+  signed_url: text("signed_url"), // temporary signed URL
+  file_path: text("file_path"), // legacy field
   status: text("status").$type<"pending" | "completed" | "reviewed">().default("pending"),
   taken_at: timestamp("taken_at").notNull(),
   uploaded_by: uuid("uploaded_by").references(() => profiles.id).notNull(),
+  source: text("source").default("regular"), // 'paper_pilot' or 'regular'
   created_at: timestamp("created_at").defaultNow(),
 });
 
@@ -155,6 +171,45 @@ export const comments = pgTable("comments", {
   content: text("content").notNull(),
   parent_id: uuid("parent_id"), // self-reference will be added later
   likes_count: integer("likes_count").default(0),
+  created_at: timestamp("created_at").defaultNow(),
+});
+
+// Spiritual logs for motivation tracking (per paper)
+export const spiritual_logs = pgTable("spiritual_logs", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  patient_id: uuid("patient_id").references(() => patients.id).notNull(),
+  date: text("date").notNull(), // "2025-01-27"
+  motivation_score: integer("motivation_score"), // 1-5 scale
+  empowered: boolean("empowered").default(false),
+  notes: text("notes"),
+  source: text("source").default("regular"), // 'paper_pilot' or 'regular'
+  created_at: timestamp("created_at").defaultNow(),
+});
+
+// Model metrics for AI performance tracking (CheXNet)
+export const model_metrics = pgTable("model_metrics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  evaluated_at: text("evaluated_at").notNull(), // date
+  samples: integer("samples").notNull(),
+  sensitivity: real("sensitivity").notNull(), // 0.92
+  specificity: real("specificity").notNull(), // 0.89
+  precision: real("precision").notNull(), // 0.886
+  auc: real("auc").notNull(), // 0.94
+  model_name: text("model_name").default("CheXNet"),
+  source: text("source").default("paper_pilot"),
+  created_at: timestamp("created_at").defaultNow(),
+});
+
+// Education articles for content management (per paper spec)
+export const education_articles = pgTable("education_articles", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  category: text("category").notNull(), // Promotif, Preventif, Kuratif, Rehabilitatif
+  url: text("url"),
+  lang: text("lang").default("id"), // Indonesian
+  body: text("body"),
+  cover_url: text("cover_url"),
+  source: text("source").default("paper_pilot"),
   created_at: timestamp("created_at").defaultNow(),
 });
 
@@ -229,6 +284,21 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   created_at: true,
 });
 
+export const insertSpiritualLogSchema = createInsertSchema(spiritual_logs).omit({
+  id: true,
+  created_at: true,
+});
+
+export const insertModelMetricsSchema = createInsertSchema(model_metrics).omit({
+  id: true,
+  created_at: true,
+});
+
+export const insertEducationArticleSchema = createInsertSchema(education_articles).omit({
+  id: true,
+  created_at: true,
+});
+
 // Types
 export type Profile = typeof profiles.$inferSelect;
 export type InsertProfile = z.infer<typeof insertProfileSchema>;
@@ -256,3 +326,9 @@ export type EducationPost = typeof education_posts.$inferSelect;
 export type InsertEducationPost = z.infer<typeof insertEducationPostSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type SpiritualLog = typeof spiritual_logs.$inferSelect;
+export type InsertSpiritualLog = z.infer<typeof insertSpiritualLogSchema>;
+export type ModelMetrics = typeof model_metrics.$inferSelect;
+export type InsertModelMetrics = z.infer<typeof insertModelMetricsSchema>;
+export type EducationArticle = typeof education_articles.$inferSelect;
+export type InsertEducationArticle = z.infer<typeof insertEducationArticleSchema>;

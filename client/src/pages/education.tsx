@@ -14,7 +14,7 @@ interface EducationPost {
   id: string;
   title: string;
   body: string;
-  category: "promotif" | "preventif" | "kuratif" | "rehabilitatif" | "community";
+  category: "promotif" | "preventif" | "kuratif" | "rehabilitatif" | "community" | "islamic";
   cover_url?: string;
   created_at: Date;
 }
@@ -24,6 +24,7 @@ const categoryConfig = {
   preventif: { icon: Shield, label: "Preventif", color: "bg-blue-100 text-blue-800" },
   kuratif: { icon: BookOpen, label: "Kuratif", color: "bg-red-100 text-red-800" },
   rehabilitatif: { icon: Users, label: "Rehabilitatif", color: "bg-purple-100 text-purple-800" },
+  islamic: { icon: Heart, label: "Islam & Kesehatan", color: "bg-emerald-100 text-emerald-800" },
   community: { icon: Users, label: "Komunitas", color: "bg-yellow-100 text-yellow-800" },
 };
 
@@ -43,7 +44,55 @@ export default function Education() {
     },
   });
 
-  const filteredPosts = posts.filter(post =>
+  // Islamic education content from pilot study
+  const islamicContent = [
+    {
+      id: 'doa-kesehatan',
+      title: 'Doa Kesehatan dalam Islam',
+      category: 'islamic' as const,
+      body: '"Allahumma \'afini fi badani, Allahumma \'afini fi sam\'i, Allahumma \'afini fi bashari" - Ya Allah, sehatkan tubuhku, Ya Allah sehatkan pendengaranku, Ya Allah sehatkan penglihatanku. Islam mengajarkan pentingnya menjaga kesehatan sebagai amanah dari Allah SWT.',
+      cover_url: null,
+      created_at: new Date(),
+    },
+    {
+      id: 'hikmah-sakit',
+      title: 'Hikmah Sakit dalam Al-Quran',
+      category: 'islamic' as const,
+      body: '"Dan barangsiapa bertakwa kepada Allah niscaya Allah mengadakan baginya jalan keluar" (QS. At-Talaq: 2). Sakit adalah ujian dan juga cara Allah membersihkan dosa-dosa kita. Bersabar dalam menghadapi penyakit adalah bagian dari ibadah.',
+      cover_url: null,
+      created_at: new Date(),
+    },
+    {
+      id: 'kebersihan-hadits',
+      title: 'Menjaga Kebersihan Menurut Hadits',
+      category: 'islamic' as const,
+      body: '"Kebersihan adalah sebagian dari iman" (HR. Muslim). Rasulullah SAW sangat menekankan pentingnya kebersihan, termasuk mencuci tangan, menjaga kebersihan rumah, dan menghindari tempat yang kotor untuk mencegah penyakit.',
+      cover_url: null,
+      created_at: new Date(),
+    },
+    {
+      id: 'ruqyah-kesembuhan',
+      title: 'Ruqyah untuk Kesembuhan',
+      category: 'islamic' as const,
+      body: 'Al-Fatihah dan ayat Kursi dapat dibaca sebagai ruqyah untuk kesembuhan. "Dan Kami turunkan dari Al-Quran suatu yang menjadi penawar dan rahmat bagi orang-orang yang beriman" (QS. Al-Isra: 82).',
+      cover_url: null,
+      created_at: new Date(),
+    },
+    {
+      id: 'puasa-kesehatan',
+      title: 'Puasa dan Kesehatan',
+      category: 'islamic' as const,
+      body: '"Berpuasalah, niscaya kamu sehat" (HR. Ahmad). Puasa memiliki banyak manfaat kesehatan termasuk detoksifikasi tubuh, meningkatkan imunitas, dan membantu proses penyembuhan.',
+      cover_url: null,
+      created_at: new Date(),
+    }
+  ];
+
+  // Combine posts with Islamic content
+  const allContent = selectedCategory === 'islamic' ? islamicContent : 
+    selectedCategory === 'all' ? [...posts, ...islamicContent] : posts;
+  
+  const filteredPosts = allContent.filter(post =>
     post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     post.body.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -82,21 +131,24 @@ export default function Education() {
 
         {/* Category Tabs */}
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-6">
-          <TabsList className="grid w-full grid-cols-5 bg-white/20 backdrop-blur-sm">
-            <TabsTrigger value="all" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue">
+          <TabsList className="grid w-full grid-cols-6 bg-white/20 backdrop-blur-sm">
+            <TabsTrigger value="all" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
               Semua
             </TabsTrigger>
-            <TabsTrigger value="promotif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue">
+            <TabsTrigger value="promotif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
               Promotif
             </TabsTrigger>
-            <TabsTrigger value="preventif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue">
+            <TabsTrigger value="preventif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
               Preventif
             </TabsTrigger>
-            <TabsTrigger value="kuratif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue">
+            <TabsTrigger value="kuratif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
               Kuratif
             </TabsTrigger>
-            <TabsTrigger value="rehabilitatif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue">
+            <TabsTrigger value="rehabilitatif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
               Rehabilitatif
+            </TabsTrigger>
+            <TabsTrigger value="islamic" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
+              Islam
             </TabsTrigger>
           </TabsList>
         </Tabs>

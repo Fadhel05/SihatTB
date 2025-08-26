@@ -1,0 +1,118 @@
+Tujuan: Buat data seed “Pilot Bekasi” yang konsisten dengan paper SihatTB agar seluruh layar aplikasi berisi data nyata untuk demo/analisis.
+
+Rujukan angka utama dari paper (samakan proporsinya):
+– Pilot n=30 pasien TB; perbaikan kepatuhan minum obat dari 62% pra-app menjadi 85% saat memakai app (periode 6 minggu); edukasi meningkatkan pengenalan gejala; fitur Islami meningkatkan motivasi. (Gunakan proporsi ini saat membuat data.)
+– AI CheXNet hanya ditampilkan sebagai metrik/teks ringkasan (tidak perlu training). 
+
+A. Siapkan skrip seeding
+
+Tambahkan file server/scripts/seed_paper.ts yang:
+
+Menggunakan SUPABASE_SERVICE_ROLE + SUPABASE_URL dari Secrets.
+
+Idempotent (aman dijalankan berulang; upsert berdasar user_id/email atau id).
+
+Mencetak ringkasan hasil insert di console.
+
+Tambahkan npm script:
+
+"scripts": {
+  "seed:paper": "tsx server/scripts/seed_paper.ts"
+}
+
+
+Jika tabel berikut belum ada, buat/migrasikan dulu (SQL migrasi otomatis di server/sql/2025-08-paper.sql lalu jelaskan cara mengeksekusi):
+
+questionnaire_responses (patient_id, step 1–5, answers jsonb, created_at)
+
+adherence_logs (patient_id, date, taken boolean, note)
+
+(Pastikan tabel yang sudah ada: profiles, patients, doctors, education_posts, regimens, appointments, complaints, lab_results, reminders.)
+
+Pastikan RLS policies aman: pasien hanya akses datanya; dokter hanya akses pasien yang ditangani. (Jika belum, buatkan kebijakan generik berbasis patient_id seperti yang sudah kita gunakan sebelumnya.)
+
+B. Data yang harus di-seed (samakan proporsi & periode)
+
+Akun & relasi dokter–pasien
+
+Buat 1 dokter (contoh: dr. “Pilot Bekasi”) + profiles.role='doctor' + row di doctors.
+
+Buat 30 pasien (email dummy valid, password standar untuk testing), profiles.role='patient', lalu buat row di patients dengan doctor_id mengarah ke dokter tadi.
+
+Regimen & progres
+
+Untuk setiap pasien, buat 1 regimen “RHZE standar (fase intensif)” durasi 56 hari yang mulai 6 minggu lalu. Isi komponen obat sama seperti UI (Rifampin, Isoniazid, Ethambutol, Pyrazinamide).
+
+Kepatuhan (adherence_logs) — kunci agar progres hidup
+
+Buat log pra-app 14 hari (sebelum hari H mulai app) dengan ≈62% hari taken=true (contoh 9/14).
+
+Buat log saat app 42 hari (6 minggu) dengan ≈85% hari taken=true (contoh 36/42).
+
+Sebar acak hari missed agar realistis namun tetap memenuhi proporsi agregat per pasien ≈85%.
+
+Kuesioner 5 langkah (questionnaire_responses)
+
+Isi step 1–5 (gejala fisik, riwayat, sosial, kepatuhan, mental).
+
+Gunakan jawaban JSON contoh yang wajar; secara agregat tunjukkan peningkatan awareness (misal skor pengetahuan meningkat pada post-use).
+
+Keluhan & jadwal
+
+Untuk ±40–50% pasien, buat keluhan (mis. batuk lebih sering 3 hari; sesak ringan), status='new'/'in_progress'.
+
+Buat appointments: masing-masing pasien punya minimal 1 jadwal kontrol (H+7/H+21) di poli paru, status scheduled.
+
+Hasil Lab / Rontgen (lab_results)
+
+Untuk ≥70% pasien, buat 1 entri Foto Toraks dengan file_path placeholder (mis. patient_<id>/2025-08-xx_cxr.jpg).
+
+Jangan unggah file sungguhan; pasien akan mengunduh memakai endpoint /api/files/signed-url (pastikan endpoint ini ada).
+
+Konten edukasi (education_posts)
+
+Tambahkan ≥10 artikel: TB dasar, etika batuk, nutrisi TB, pencegahan, rehabilitatif/komunitas, faith-sensitive health. Sertakan cover_url gambar publik.
+
+Buat 1–2 artikel khusus “AI di Radiologi TB (CheXNet)” berisi ringkasan metrik model (Sensitivity 92%, Specificity 89%, AUC 0.94; waktu inference 0.6s on-device) sebagaimana dipaparkan di paper (tampilkan konten sebagai edukasi, bukan klaim perangkat medis). 
+
+Komponen Islami
+
+Tambahkan 5–8 fakta kesehatan Islami singkat untuk modul Promotif/Doa Kesehatan.
+
+Buat 3–5 doa dan 3–5 kutipan ayat/hadits (teks generik aman).
+
+Simulasikan penggunaan fitur Islami: untuk ≈80–90% pasien buat 3–5 log interaksi (mis. buka doa, baca ayat), sehingga secara agregat mendekati 86% merasa motivasi meningkat, 72% merasa lebih berdaya spiritual. (Kita representasikan sebagai hitungan penggunaan/engagement, disimpan di tabel ringan spiritual_usage bila belum ada.)
+
+Reminders (preventif)
+
+Untuk semua pasien, tambahkan minimal 1 reminder minum obat pagi (07:00).
+
+Nyalakan flag active=true. (Jika notifikasi push belum aktif, cukup data UI.)
+
+C. Halaman yang harus “terisi” setelah seed
+
+Dasbor pasien: progres 1–56/56 sesuai tanggal; kartu pengingat berisi regimen; Aksi Cepat menampilkan isi.
+
+Edukasi: daftar artikel muncul.
+
+Kuesioner: status “terisi” (riwayat bisa dilihat).
+
+Keluhan: sebagian pasien punya keluhan.
+
+Hasil Lab: daftar entri; tombol Unduh memanggil /api/files/signed-url.
+
+Jadwal: appointment terdaftar.
+
+D. Validasi & laporan
+
+Jalankan npm run seed:paper, print ringkasan: jumlah pasien, % kepatuhan pra-app & saat app (agregat seluruh pasien), jumlah artikel, jumlah hasil lab, jumlah appointment.
+
+Tambahkan bagian “Dataset Pilot Bekasi (Seed)” di README: isi yang di-seed, cara menjalankan, serta catatan bahwa metrik model AI & perbaikan kepatuhan merujuk pada hasil paper (bukan data pasien asli). 
+
+E. Catatan implementasi
+
+Jangan menaruh secrets di client.
+
+Pakai upsert supaya skrip aman di-rerun.
+
+Pastikan penetapan doctor_id pada patients benar, agar RLS & tampilan dokter/pasien konsisten.

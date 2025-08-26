@@ -134,11 +134,16 @@ export default function PatientDashboard() {
           </div>
         </div>
 
-        {/* Progress Banner */}
+        {/* Progress Banner with Pilot Badge */}
         <Card className="bg-white/10 backdrop-blur-sm border-none">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium">Progress Pengobatan</span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium">Progress Pengobatan</span>
+                <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
+                  6-Week Pilot
+                </span>
+              </div>
               <span className="text-sm" data-testid="text-progress">
                 {progress.days}/{progress.total} hari
               </span>
@@ -148,6 +153,9 @@ export default function PatientDashboard() {
                 className="bg-white rounded-full h-2 transition-all duration-500"
                 style={{ width: `${progressPercentage}%` }}
               />
+            </div>
+            <div className="mt-2 text-xs text-sky-100">
+              Target adherence: 85% | Baseline: 62% | Your contribution to pilot research 📊
             </div>
           </CardContent>
         </Card>

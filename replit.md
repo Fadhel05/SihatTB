@@ -6,6 +6,15 @@ SihatTB is a comprehensive Progressive Web Application (PWA) designed for tuberc
 
 The system supports two primary user roles: patients who can track their treatment progress and communicate with doctors, and healthcare providers who can monitor multiple patients, manage appointments, and respond to patient concerns.
 
+## Recent Changes (Latest: August 26, 2025)
+
+### Pilot Study Implementation
+- **Database Schema**: Enhanced with new tables for pilot study data (spiritual_logs, model_metrics, education_articles)
+- **Doctor Dashboard**: Added comprehensive pilot study summary with real research metrics (85% adherence vs 62% baseline)  
+- **AI Model Metrics**: Integrated CheXNet performance data (92% sensitivity, 89% specificity, 88.6% precision, 0.94 AUC)
+- **Islamic Education**: New education category with 5 authentic Islamic health articles integrated into pilot study
+- **Patient Experience**: Added 6-week pilot badge to patient dashboard with research context
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

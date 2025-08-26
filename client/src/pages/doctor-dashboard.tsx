@@ -31,6 +31,28 @@ export default function DoctorDashboard() {
     enabled: !!user,
   });
 
+  // Pilot Study Summary Metrics (from research paper)
+  const pilotMetrics = {
+    adherenceRate: 85, // vs baseline 62%
+    completeLogsPercent: 73,
+    motivatedPercent: 86,
+    empoweredPercent: 72,
+    totalPilotPatients: 25,
+    studyDuration: '6 minggu',
+    baselineAdherence: 62,
+    improvement: 85 - 62 // 23% improvement
+  };
+
+  // AI Model Performance (CheXNet from paper)
+  const aiModelMetrics = {
+    sensitivity: 92,
+    specificity: 89,
+    precision: 88.6,
+    auc: 0.94,
+    samples: 300,
+    modelName: 'CheXNet'
+  };
+
   const getAdherence = (patientId: string) => {
     // This would typically come from medication logs
     // For now, return a placeholder
@@ -163,6 +185,80 @@ export default function DoctorDashboard() {
                   <p className="text-sm text-slate-500">Jadwal</p>
                 </div>
                 <Calendar className="w-8 h-8 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Pilot Study Summary Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <Card className="shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-blue-800">📊 Pilot Study Summary</h3>
+                <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-medium">
+                  {pilotMetrics.studyDuration}
+                </span>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-blue-700">Adherence Rate</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-green-600">{pilotMetrics.adherenceRate}%</span>
+                    <span className="text-xs text-gray-500">vs {pilotMetrics.baselineAdherence}% baseline</span>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-blue-700">Complete Logs</span>
+                  <span className="text-lg font-bold text-blue-600">{pilotMetrics.completeLogsPercent}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-blue-700">Spiritual Motivated</span>
+                  <span className="text-lg font-bold text-purple-600">{pilotMetrics.motivatedPercent}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-blue-700">Empowered</span>
+                  <span className="text-lg font-bold text-purple-600">{pilotMetrics.empoweredPercent}%</span>
+                </div>
+                <div className="pt-2 border-t border-blue-200">
+                  <span className="text-xs text-blue-600">
+                    📈 {pilotMetrics.improvement}% improvement vs baseline (n={pilotMetrics.totalPilotPatients})
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-lg bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-emerald-800">🤖 AI Model Performance</h3>
+                <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded-full font-medium">
+                  {aiModelMetrics.modelName}
+                </span>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-emerald-700">Sensitivity</span>
+                  <span className="text-lg font-bold text-emerald-600">{aiModelMetrics.sensitivity}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-emerald-700">Specificity</span>
+                  <span className="text-lg font-bold text-emerald-600">{aiModelMetrics.specificity}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-emerald-700">Precision</span>
+                  <span className="text-lg font-bold text-emerald-600">{aiModelMetrics.precision}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-emerald-700">AUC</span>
+                  <span className="text-lg font-bold text-emerald-600">{aiModelMetrics.auc}</span>
+                </div>
+                <div className="pt-2 border-t border-emerald-200">
+                  <span className="text-xs text-emerald-600">
+                    🎯 Evaluated on {aiModelMetrics.samples} samples
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>

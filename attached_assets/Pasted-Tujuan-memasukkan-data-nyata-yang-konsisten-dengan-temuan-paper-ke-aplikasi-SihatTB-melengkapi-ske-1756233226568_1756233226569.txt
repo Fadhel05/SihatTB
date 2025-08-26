@@ -1,0 +1,126 @@
+Tujuan: memasukkan data nyata yang konsisten dengan temuan paper ke aplikasi SihatTB, melengkapi skema database & seed script, sehingga dashboard pasien & dokter menampilkan metrik pilot 6-minggu. Dokter utama di app adalah dr. Yogiek Febrilianto Sp.P.
+
+0) Konteks proyek
+
+Stack saat ini: React (Vite) + Express (TypeScript) + Supabase (Auth, DB, Storage) + PWA.
+
+Ada dua peran: patient & doctor.
+
+Gunakan email dokter: febriliantoyogiek@gmail.com (role doctor, display name dr. Yogiek Febrilianto Sp.P).
+
+1) Skema database (SQL) – buat/migrasi jika belum ada
+
+Buat atau perbarui tabel & foreign key berikut (idempotent; cek dulu, lalu create jika belum ada):
+
+profiles(id uuid pk, user_id uuid unique fk auth.users, role text check in ('patient','doctor'), name text, email text, phone text, city text, created_at timestamptz default now())
+
+doctors(id uuid pk default gen_random_uuid(), user_id uuid unique fk auth.users, name text, facility text, sip text, created_at timestamptz)
+
+patients(id uuid pk default gen_random_uuid(), user_id uuid unique fk auth.users, doctor_id uuid fk doctors(id), name text, national_id text, address text, city text, created_at timestamptz)
+
+adherence_logs(id uuid pk, patient_id uuid fk patients(id), date date, dose_taken boolean, taken_at time null, notes text null)
+
+questionnaire_responses(id uuid pk, patient_id uuid fk patients(id), step integer, payload jsonb, created_at timestamptz)
+
+spiritual_logs(id uuid pk, patient_id uuid fk patients(id), date date, motivation_score int, empowered boolean)
+
+lab_results(id uuid pk, patient_id uuid fk patients(id), kind text check in ('AFB','CXR','GeneXpert','Culture','Blood'), storage_path text, signed_url text null, created_at timestamptz)
+
+model_metrics(id uuid pk, evaluated_at date, samples int, sensitivity numeric, specificity numeric, precision numeric, auc numeric)
+
+education_articles(id uuid pk, title text, category text, url text, lang text, created_at timestamptz)
+
+Perbaiki mismatch bila ada error profiles.email does not exist dengan menambah kolom email pada profiles.
+
+2) RLS policy
+
+Aktifkan RLS dan tulis kebijakan:
+
+patients: pasien hanya bisa melihat/mengubah rekamannya sendiri; dokter bisa melihat pasien yang doctor_id=dokter tsb.
+
+adherence_logs, spiritual_logs, questionnaire_responses, lab_results: visible oleh pasien pemilik & dokter mereka.
+
+model_metrics, education_articles: readable publik (anon) atau minimal authenticated.
+
+3) Seed script dari paper (TypeScript)
+
+Buat file scripts/seed_from_paper.ts yang:
+
+Meng-upsert akun dokter utama:
+
+profiles.role='doctor', profiles.name='dr. Yogiek Febrilianto Sp.P', profiles.email='febriliantoyogiek@gmail.com'
+
+Buat record di doctors (facility='RSU Bekasi (pilot)').
+
+Meng-generate 20–30 pasien pilot (domisili: Bekasi) & assign ke dokter tersebut (jumlah fleksibel untuk demo).
+
+Isi patients + profiles (role='patient').
+
+Meng-isi metrik kepatuhan 6-minggu agar rata-rata adherence ~85% selama penggunaan app, dengan baseline pre-app 62% yang ditampilkan di statistik ringkasan. (Gunakan 42 hari; tandai ~15% hari “missed”.) 
+
+Buat adherence_logs harian; ~73% pasien memiliki log lengkap untuk semua hari (sisanya ada missing days). 
+
+Tambahkan ringkasan per pasien (count taken vs total).
+
+Keterlibatan spiritual: pada spiritual_logs, set 86% pasien punya motivation_score tinggi (≥4/5) dan 72% empowered=true. 
+
+Model AI (CheXNet): isi model_metrics satu baris: samples=300, sensitivity=0.92, specificity=0.89, precision=0.886, auc=0.94. 
+
+Kuesioner kuratif: buat contoh entri questionnaire_responses untuk 5 langkah (gejala fisik, riwayat kesehatan, kondisi sosial, kepatuhan obat, status mental) sesuai alur paper; simpan tiap langkah pada kolom payload (JSON).
+
+Konten edukasi: seed 8–10 artikel bergambar (kategori Promotif, Preventif, Kuratif, Rehabilitatif) + ringkasan Islami (health facts) sesuai paper. 
+
+Lab results demo: buat 1–2 file dummy per pasien pada lab_results untuk jenis AFB & CXR (storage path saja; signed URL akan diisi layanan server di poin 4).
+
+Tambahkan NPM script:
+
+"scripts": {
+  "seed:paper": "tsx scripts/seed_from_paper.ts"
+}
+
+4) Endpoint server untuk Storage (Supabase)
+
+Lengkapi Express API:
+
+POST /api/files/signed-url → input {path}; return signed URL (private bucket) untuk diunduh pasien.
+
+POST /api/files/upload → dokter unggah hasil lab; simpan storage_path & isi lab_results.
+
+POST /api/auth/invite → dokter membuat akun pasien (email invite); setelah signup, otomatis terkait ke doctor_id.
+
+5) Integrasi UI (ringkas)
+
+Doctor Dashboard: tampilkan kartu “Pilot Summary”:
+
+mean adherence minggu terakhir vs target 85%, % pasien complete logs (target 73%), insight spiritual (86% motivated, 72% empowered). 
+ 
+
+panel “AI Model” menampilkan 92/89/88.6/AUC 0.94. 
+
+Patient Dashboard: badge “6-Week Pilot” + progres harian (taken/total), reminder jalan.
+
+Download hasil lab: tombol yang memanggil /api/files/signed-url.
+
+6) PWA reminders
+
+Aktifkan service worker + Notification API untuk reminder obat harian (sesuai feature di paper). 
+
+7) Validasi
+
+Tambahkan page admin “Data Preview” (hanya dokter) untuk memeriksa count: total pasien, total logs, % complete logs, ringkasan spiritual, nilai model.
+
+Jalankan npm run seed:paper sekali; buat idempotent (upsert by email/user_id).
+
+8) Catatan implementasi
+
+Labelkan semua record pilot dengan source='paper_pilot' agar mudah difilter/hapus.
+
+Jangan hardcode credentials; gunakan env Supabase yang sudah ada.
+
+Pastikan semua query menghormati RLS.
+
+Selesai. Setelah implementasi, jalankan:
+
+npm run seed:paper
+
+Refresh app; cek Dashboard Dokter (akun: febriliantoyogiek@gmail.com) menampilkan metrik pilot di atas.
