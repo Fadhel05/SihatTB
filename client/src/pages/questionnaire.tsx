@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Thermometer, Wind, Droplet, Moon, AlertTriangle, CheckCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -839,7 +839,7 @@ export default function Questionnaire() {
       </main>
       
       {/* Floating Sihat Button */}
-      <SihatButton />
+      <SihatFab />
     </div>
   );
 }

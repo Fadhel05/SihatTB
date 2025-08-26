@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackButton } from "@/components/back-button";
-import { SihatButton } from "@/components/sihat-button";
+import { SihatFab } from "@/components/SihatFab";
 import { Users, Heart, MessageCircle, ThumbsUp, BookOpen } from "lucide-react";
 
 interface CommunityPost {
@@ -189,7 +189,7 @@ export default function Community() {
           </CardContent>
         </Card>
         {/* Floating Sihat Button */}
-        <SihatButton />
+        <SihatFab />
       </div>
     </div>
   );

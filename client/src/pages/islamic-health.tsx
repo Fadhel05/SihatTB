@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Heart, Clock, Book, Calendar, Moon, Sun, Star, BookOpen, Coffee } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -338,7 +338,7 @@ export default function IslamicHealth() {
         </Card>
       </div>
       
-      <SihatButton />
+      <SihatFab />
     </div>
   );
 }

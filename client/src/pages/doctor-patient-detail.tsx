@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SihatFab } from "@/components/SihatFab";
 import { ArrowLeft, Calendar, Phone, Mail, MapPin, FileText, TestTube } from "lucide-react";
 
 interface PatientDetail {
@@ -288,6 +289,9 @@ export default function DoctorPatientDetail() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      {/* Floating Sihat Button */}
+      <SihatFab />
     </div>
   );
 }

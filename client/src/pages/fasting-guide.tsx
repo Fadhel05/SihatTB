@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, AlertTriangle, CheckCircle, Heart, Book } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -267,7 +267,7 @@ export default function FastingGuide() {
         </Tabs>
       </div>
       
-      <SihatButton />
+      <SihatFab />
     </div>
   );
 }

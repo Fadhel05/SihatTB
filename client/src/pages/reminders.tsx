@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BackButton } from "@/components/back-button";
-import { SihatButton } from "@/components/sihat-button";
+import { SihatFab } from "@/components/SihatFab";
 import { Plus, Clock, Trash2, Bell, BellOff, Heart, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { calculatePrayerTimes, getNextPrayer, getIslamicTimeGuidance, getIslamicMotivation, PRAYER_NAMES } from "@/lib/islamic-utils";
@@ -323,7 +323,7 @@ export default function Reminders() {
         </Card>
         
         {/* Floating Sihat Button */}
-        <SihatButton />
+        <SihatFab />
       </div>
     </div>
   );

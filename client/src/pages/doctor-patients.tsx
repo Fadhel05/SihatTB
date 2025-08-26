@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { SihatFab } from "@/components/SihatFab";
 import { ArrowLeft, Search, Users, Plus, Calendar, AlertCircle } from "lucide-react";
 
 interface Patient {
@@ -208,6 +209,9 @@ export default function DoctorPatients() {
           )}
         </div>
       </div>
+      
+      {/* Floating Sihat Button */}
+      <SihatFab />
     </div>
   );
 }

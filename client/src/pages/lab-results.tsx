@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, Download, Calendar, User } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LabResult } from '@shared/schema';
@@ -124,7 +124,7 @@ export default function LabResults() {
       </main>
       
       {/* Floating Sihat Button */}
-      <SihatButton />
+      <SihatFab />
     </div>
   );
 }

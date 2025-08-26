@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackButton } from "@/components/back-button";
-import { SihatButton } from "@/components/sihat-button";
+import { SihatFab } from "@/components/SihatFab";
 import { Search, BookOpen, Heart, Shield, Users } from "lucide-react";
 
 interface EducationPost {
@@ -202,7 +202,7 @@ export default function Education() {
           </div>
         )}
         {/* Floating Sihat Button */}
-        <SihatButton />
+        <SihatFab />
       </div>
     </div>
   );

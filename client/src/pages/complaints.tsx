@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MessageSquare, Plus, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -268,6 +268,9 @@ export default function Complaints() {
           </div>
         )}
       </main>
+      
+      {/* Floating Sihat Button */}
+      <SihatFab />
     </div>
   );
 }

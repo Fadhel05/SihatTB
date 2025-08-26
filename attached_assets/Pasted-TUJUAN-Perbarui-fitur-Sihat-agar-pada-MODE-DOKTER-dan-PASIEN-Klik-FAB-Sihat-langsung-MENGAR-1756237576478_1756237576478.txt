@@ -1,0 +1,80 @@
+TUJUAN
+Perbarui fitur “Sihat” agar pada MODE DOKTER dan PASIEN:
+- Klik FAB “Sihat” langsung MENGARAHKAN ke Voice Mode ChatGPT:
+  • iOS + app ChatGPT: lewat Shortcuts “Start a voice conversation”.
+  • Web: buka chatgpt.com dengan prompt awal, lalu tampilkan panduan kecil “Tap ikon Voice”.
+- Aman untuk iOS PWA, aksesibel, tanpa menutupi UI penting, dan konsisten style.
+
+ENV (gunakan, jangan hardcode):
+- VITE_SIHAT_URL = https://chatgpt.com
+- VITE_SIHAT_IOS_SHORTCUT_NAME = Start a voice conversation
+- VITE_SIHAT_IOS_SHORTCUT_URL = shortcuts://run-shortcut?name=Start%20a%20voice%20conversation
+- VITE_SIHAT_VOICE_QUERY = Mulai percakapan suara tentang SihatTB (triase TB, kepatuhan obat, dukungan Islami). Tolong aktifkan mode suara.
+
+========================
+A. KOMPONEN REUSABLE
+========================
+Buat/upgrade `src/components/SihatFab.tsx`:
+- FAB bulat 60–64px, fixed bottom-right, offset safe-area iOS:
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); right: 20px; z-40.
+- Ikon lucide-react (Sparkles/Mic) 24px, aria-label: "Sihat — buka ChatGPT Voice".
+- Motion halus (scale on tap) + guard prefers-reduced-motion.
+
+`handleClick()` (urutan prioritas):
+1) Jika iOS (userAgent iPhone|iPad|iPod):
+   - Coba buka `VITE_SIHAT_IOS_SHORTCUT_URL` via `window.location.href`.
+   - Jika diblokir, tampilkan modal panduan 1 klik: “Izinkan buka Shortcuts” + tombol ulang.
+   - Catatan: Shortcut default “Start a voice conversation” milik app ChatGPT.
+2) Selain itu (desktop/web/iOS tanpa Shortcuts):
+   - Bangun URL `const url = (import.meta.env.VITE_SIHAT_URL || 'https://chatgpt.com') + '?q=' + encodeURIComponent(import.meta.env.VITE_SIHAT_VOICE_QUERY || '')`
+   - `window.open(url, '_blank', 'noopener,noreferrer') || (window.location.href = url)`
+   - Setelah membuka, munculkan `Toast` “Di halaman ChatGPT, tap ikon Voice (mikrofon) untuk memulai.”
+
+Tambahkan props opsional:
+- `hideOnModal?: boolean` (sembunyikan FAB saat modal penuh), `className?`.
+
+========================
+B. INTEGRASI DI LAYOUT
+========================
+- Render `<SihatFab />` di shell/kerangka **dokter** (mis. `DoctorShell`/`AppShell` saat role==='doctor') agar muncul di semua rute `/doctor*`.
+- Pastikan juga tetap muncul di shell **pasien** seperti sebelumnya.
+- Jika halaman punya bottom-nav atau button floating lain, tambahkan margin / sesuaikan `offsetBottom` agar tidak tertutup.
+
+========================
+C. PANDUAN MINI & FALLBACK
+========================
+Buat `src/components/SihatGuide.tsx` (modal ringan):
+- Deteksi platform:
+  • iOS app: jelaskan bahwa Shortcut “Start a voice conversation” akan membuka Voice di app ChatGPT.
+  • Web: tampilkan gambar kecil posisi ikon Voice + teks: “Klik ikon Voice di kanan kotak input.”
+- Tampilkan otomatis sekali setelah klik FAB (hanya jika bukan iOS Shortcuts), simpan flag di localStorage.
+
+========================
+D. AKSESIBILITAS & PWA
+========================
+- Tap target >=44px, focus ring jelas, aria-label ada.
+- Pastikan FAB tidak menutupi tombol penting; uji beberapa halaman dokter (patients list, detail, lab-results, appointments).
+- PWA iOS: jika `navigator.standalone===true` dan popup diblokir, gunakan navigasi `location.href` sebagai fallback.
+
+========================
+E. ACCEPTANCE CRITERIA
+========================
+- MODE DOKTER: FAB Sihat tampil di `/doctor`, `/doctor/patients`, `/doctor/patients/:id`, `/doctor/patients/:id/lab-results`, `/doctor/patients/:id/appointments`.
+- MODE PASIEN: FAB tetap berfungsi seperti semula.
+- iOS (dengan Shortcuts ChatGPT): tapping FAB membuka Voice Mode langsung di app ChatGPT.
+- Web: FAB membuka chatgpt.com dengan `?q=` terisi; muncul panduan untuk tekan ikon Voice.
+- Aksesibilitas lulus dasar; tidak ada regresi UI; aman untuk PWA (no infinite popups).
+- Dokumentasi README ditambah bagian “Sihat Voice (iOS & Web)” berisi langkah men-setup Shortcut di iOS.
+
+========================
+F. CATATAN DOKUMENTASI (README)
+========================
+Tambahkan instruksi singkat:
+- iOS: install app **ChatGPT**; buka **Shortcuts** Apple → pilih template **“Start a voice conversation”** → opsional, ganti nama sesuai `VITE_SIHAT_IOS_SHORTCUT_NAME`. Kemudian, FAB Sihat di SihatTB akan memicu Shortcut tersebut (langsung Voice).
+- Web: Voice tersedia di chatgpt.com; setelah diarahkan, tekan ikon Voice untuk mulai.
+
+SELESAIKAN:
+1) Implement `SihatFab` + guide modal + fallback logika.
+2) Integrasikan di shell dokter & pasien.
+3) Uji iOS Safari (PWA + non-PWA) dan desktop.
+4) Update README + screenshot.

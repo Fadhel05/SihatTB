@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import HexagonLogo from '@/components/hexagon-logo';
 import PatientInviteModal from '@/components/patient-invite-modal';
+import { SihatFab } from '@/components/SihatFab';
 import { Patient, User } from '@shared/schema';
 
 type PatientWithUser = Patient & { user: User };
@@ -344,6 +345,9 @@ export default function DoctorDashboard() {
         open={inviteModalOpen} 
         onOpenChange={setInviteModalOpen} 
       />
+      
+      {/* Floating Sihat Button */}
+      <SihatFab />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Heart, Shield, Stethoscope, Activity, Bell, Pill, ClipboardList, Messag
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { SihatButton } from '@/components/sihat-button';
+import { SihatFab } from '@/components/SihatFab';
 import BottomNav from '@/components/bottom-nav';
 import HexagonLogo from '@/components/hexagon-logo';
 import { Patient, Medication } from '@shared/schema';
@@ -268,7 +268,7 @@ export default function PatientDashboard() {
       <BottomNav />
       
       {/* Floating Sihat Button */}
-      <SihatButton />
+      <SihatFab />
     </div>
   );
 }
