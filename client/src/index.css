@@ -1,13 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Architects+Daughter&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Architects+Daughter&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  /* Core system colors */
   --background: hsl(0 0% 100%);
   --foreground: hsl(210 25% 7.8431%);
-  --card: hsl(180 6.6667% 97.0588%);
+  --card: hsl(0 0% 100%);
   --card-foreground: hsl(210 25% 7.8431%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(210 25% 7.8431%);
@@ -21,9 +22,29 @@
   --accent-foreground: hsl(203.8863 88.2845% 53.1373%);
   --destructive: hsl(356.3033 90.5579% 54.3137%);
   --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(201.4286 30.4348% 90.9804%);
-  --input: hsl(200 23.0769% 97.4510%);
+  --border: hsl(220 13% 91%);
+  --input: hsl(220 13% 97%);
   --ring: hsl(202.8169 89.1213% 53.1373%);
+  
+  /* Medical app color scheme */
+  --medical-primary: #1E5FB0;      /* Medical blue */
+  --medical-primary-600: #184E91;
+  --medical-secondary: #12B0A6;    /* Teal */
+  --medical-accent: #8AC4FF;       /* Soft accent */
+  --medical-success: #17B26A;
+  --medical-warning: #F79009;
+  --medical-danger: #D92D20;
+  
+  /* Text hierarchy */
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
+  
+  /* Surface colors */
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-3: #F1F5F9;
+  --border-color: #E2E8F0;
   --chart-1: hsl(203.8863 88.2845% 53.1373%);
   --chart-2: hsl(159.7826 100% 36.0784%);
   --chart-3: hsl(42.0290 92.8251% 56.2745%);
@@ -52,10 +73,10 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-  /* SihatTB Custom Colors */
-  --sihat-blue: hsl(199 89% 48%);
-  --sihat-teal: hsl(172 66% 50%);
-  --sihat-dark-blue: hsl(201 91% 31%);
+  /* SihatTB Custom Colors (legacy) */
+  --sihat-blue: #1E5FB0;
+  --sihat-teal: #12B0A6;
+  --sihat-dark-blue: #184E91;
   
   /* Islamic/Arabic styling */
   --islamic-green: hsl(159 84% 39%);

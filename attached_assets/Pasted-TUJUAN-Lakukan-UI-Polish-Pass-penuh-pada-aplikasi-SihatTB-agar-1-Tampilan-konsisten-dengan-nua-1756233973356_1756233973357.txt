@@ -1,0 +1,137 @@
+TUJUAN
+Lakukan "UI Polish Pass" penuh pada aplikasi SihatTB agar:
+1) Tampilan konsisten dengan nuansa aplikasi medis (biru/teal), profesional, rapi, mobile-first (iOS PWA).
+2) Komponen & tipografi seragam, jarak/spacing rapi, ikon konsisten, dan semua halaman punya header + tombol Back.
+3) Aksesibilitas membaik (tap target >= 44px, fokus jelas, kontras AA).
+
+BATASAN
+- Jangan ubah alur data/auth yang sudah ada.
+- Tetap React + Vite + Tailwind + Express. Jika Tailwind belum optimal, rapikan konfignya—tanpa menambah framework besar.
+
+========================
+A. DESIGN TOKENS & GLOBAL
+========================
+1) Buat/rapikan design tokens (Tailwind + CSS variables) di `tailwind.config.js` dan `src/styles/theme.css`:
+   - Colors (contoh; sesuaikan ringan jika bentrok):
+     --primary: #1E5FB0;      /* Medical blue */
+     --primary-600: #184E91;
+     --secondary: #12B0A6;    /* Teal */
+     --accent: #8AC4FF;       /* Accent soft */
+     --success: #17B26A; --warning: #F79009; --danger: #D92D20;
+     --text: #0F172A; --muted: #64748B; --border: #E2E8F0; --surface: #FFFFFF; --surface-2: #F8FAFC;
+   - Radii: sm=8px, md=12px, lg=16px, xl=24px (default card=16px).
+   - Shadows: xs/subtle untuk card; md untuk sheet/modal.
+   - Spacing scale berbasis 4: 4/8/12/16/20/24/32.
+   - Font: "Inter" (fallback system-ui, -apple-system, SF Pro).
+   - Container max-width untuk konten: 640px (mobile), 768px (tablet).
+2) Pastikan **Safe Area iOS**: di `index.css` tambahkan padding-bottom `calc(env(safe-area-inset-bottom) + 12px)` untuk FAB/bottom-nav; dan meta `viewport-fit=cover`.
+
+========================
+B. KOMPONEN UI REUSABLE
+========================
+Buat folder `src/components/ui/` dan refactor halaman ke komponen berikut:
+- `AppShell` (header dengan title + tombol Back; slot content; optional actions).
+- `BottomNav` (Home, Edukasi, Jadwal, Keluhan, Profil) — ikon 24px, label 12–13px; safe-area aware.
+- `Card`, `ListItem`, `Badge` (status jadwal/keluhan), `Progress` (hari minum obat), `EmptyState` (ikon + judul + deskripsi + CTA).
+- `FormField` (label, helper, error), `StepIndicator` (untuk kuesioner 1/5), `PrimaryButton`, `GhostButton`, `IconButton`.
+- `Toast` sederhana untuk sukses/gagal.
+
+Standarkan states: default/hover/pressed/disabled, fokus ring: `ring-2 ring-offset-2 ring-primary/40`.
+
+========================
+C. HALAMAN YANG DIBENAHI (VISUAL & UX)
+========================
+1) **Login/Onboarding**
+   - Center vertical, logo lebih kecil, tombol aksi utama `PrimaryButton`, link bantuan/forgot minimalis.
+   - Spasi rapi; error inline jelas.
+
+2) **Dashboard Pasien**
+   - Header: avatar kecil + sapaan singkat.
+   - Kartu KPI progres (hari dari regimen) dengan `Progress` + teks kecil “X/56 hari”.
+   - Grid 2 kolom untuk modul: Promotif, Preventif, Kuratif, Rehabilitatif, Kesehatan Islam — ikon 28–32px; keterangan 12–13px.
+   - Seksi “Aksi Cepat” sebagai list horizontal (chip/tile).
+   - Kartu “Pengingat Obat” = card surface-2, toggle jelas.
+   - FAB **Sihat** diletakkan kanan bawah, offset safe-area (jangan menutupi bottom-nav).
+
+3) **Edukasi (Promotif)**
+   - Daftar artikel dalam kartu 16:9 (cover), judul 16px, kategori badge; search + filter sebagai sticky bar.
+   - Skeleton loader saat fetch.
+
+4) **Preventif (Pengingat)**
+   - List item tinggi ≥56px; switch besar; tombol “Tambah Pengingat” biru primer.
+   - Modal tambah pengingat: 2 kolom *Nama Obat* dan *Jam*; contoh placeholder; validasi jelas.
+
+5) **Kuratif (Kuesioner 5 langkah)**
+   - `StepIndicator` di atas; setiap langkah maksimal 4–6 pertanyaan per layar.
+   - Tombol `Kembali` & `Lanjut` sticky di bawah; bisa disabled jika belum jawab.
+   - Notifikasi “tersimpan” kecil tiap lanjut.
+
+6) **Rehabilitatif / Komunitas**
+   - Tab dua: Komunitas | Rehabilitatif; list konten dengan ilustrasi kecil.
+
+7) **Keluhan**
+   - Jika kosong: `EmptyState` dengan CTA “Buat Keluhan Baru”.
+   - Form keluhan: textarea + kategori; setelah submit tampil di list dengan `Badge` status.
+
+8) **Hasil Lab**
+   - Daftar hasil dengan ikon jenis (CXR, AFB, GeneXpert), tanggal, tombol `Unduh` (pakai signed URL).
+   - Jika kosong, `EmptyState` + teks edukasi singkat.
+
+9) **Jadwal**
+   - List agenda dengan jam/lokasi; `Badge` status (scheduled/done/missed); CTA “Tambah ke Kalender (ics)” opsional.
+
+10) **Profil**
+   - Kartu info user, keamanan, pusat bantuan, logout — ikon konsisten.
+
+========================
+D. IKON, ILUSTRASI, TIPOGRAFI
+========================
+- Gunakan satu set ikon (mis. lucide-react) ukuran 24px konsisten.
+- Hindari ikon outline campur solid; pilih satu gaya.
+- Ukuran font: H1=20–22, H2=18, H3=16, body=14–15, caption=12–13.
+- Pastikan kontras minimal AA (cek warna biru vs white).
+
+========================
+E. INTERAKSI & ANIMASI HALUS
+========================
+- Transisi 150–200ms untuk hover/press; `transition-colors, transform, opacity`.
+- Untuk daftar: gunakan `animate-fadeIn` sederhana (CSS) atau framer-motion ringan jika sudah terpasang (jangan tambahkan paket besar tanpa perlu).
+
+========================
+F. AKSESIBILITAS
+========================
+- Semua tombol/ikon diberi `aria-label`.
+- Fokus ring terlihat pada keyboard.
+- Area sentuh minimal 44×44px.
+- Teks alternatif pada gambar/cover.
+
+========================
+G. PWA iOS DETAIL
+========================
+- Pastikan `manifest.json` memuat `icons` berbagai ukuran + `apple-touch-icon`.
+- Tambahkan meta: `apple-mobile-web-app-capable=yes`, `apple-mobile-web-app-status-bar-style=default`.
+- Pastikan service worker tidak men-cache halaman auth secara salah.
+
+========================
+H. TEKNIS REFACTOR
+========================
+- Buat `src/components/layout/AppShell.tsx` dan migrasikan semua halaman untuk pakai header/back yang sama.
+- Ganti kelas Tailwind “inline” berulang dengan `class-variance-authority` ringan atau util `cn()` + komponen UI re-usable.
+- Normalkan margin/padding antar section: vertical spacing default `space-y-4`.
+- Tambahkan `ErrorBoundary` sederhana.
+
+========================
+I. ACCEPTANCE CRITERIA (DoD)
+========================
+- Semua halaman memiliki header konsisten + tombol Back berfungsi (fallback ke root role).
+- Grid kartu rapi, tidak ada elemen ‘loncat’ saat loading (skeleton ada).
+- Bottom-nav & FAB tidak saling menutup dan menghormati safe-area iOS.
+- Warna, font, ikon konsisten; kontras AA lulus; ukuran tap >= 44px.
+- Lighthouse (mobile) minimal: Performance ≥ 70, Accessibility ≥ 90, Best Practices ≥ 90, PWA pass (installable).
+- Tidak ada regresi fungsional.
+
+KERJAKAN:
+1) Implementasikan tokens + komponen UI.
+2) Refactor halaman sesuai poin C.
+3) Rapikan aksesibilitas & PWA meta.
+4) Tulis ringkasan perubahan (file yang disentuh) + screenshot sebelum/sesudah di README.
