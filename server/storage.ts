@@ -398,24 +398,14 @@ export const storage = new MemStorage();
 // Add mock users for testing
 const addMockUsers = async () => {
   try {
-    // Create research-based profiles from SihatTB paper
-    // Main researcher as doctor
-    await storage.createProfile({
-      id: 'doctor-1', 
-      email: 'febriliantoyogiek@gmail.com',
-      full_name: 'dr. Yogiek Febrilianto Sp.P',
-      role: 'doctor',
-    });
-    
-    // Main patient from research team
+    // Create mock patient profiles with consistent IDs
     await storage.createProfile({
       id: 'patient-1',
-      email: 'dyanatairdinaanthea@gmail.com',
-      full_name: 'Dyanata Irdina Anthea',
+      email: 'febriliantoyogiek@gmail.com',
+      full_name: 'Yogiek Febrilianto',
       role: 'patient',
     });
     
-    // Co-researcher as patient for testing
     await storage.createProfile({
       id: 'patient-2',
       email: 'nabilaalyazhd@gmail.com',
@@ -423,42 +413,32 @@ const addMockUsers = async () => {
       role: 'patient',
     });
     
-    // Additional pilot study participants from Bekasi
     await storage.createProfile({
       id: 'patient-3',
-      email: 'sari.bekasi@example.com',
-      full_name: 'Sari Wulandari',
+      email: 'dyanatairdinaanthea@gmail.com',
+      full_name: 'Dyanata Irdina Anthea',
       role: 'patient',
     });
     
+    // Create mock doctor profile
     await storage.createProfile({
-      id: 'patient-4',
-      email: 'budi.bekasi@example.com',
-      full_name: 'Budi Santoso',
-      role: 'patient',
+      id: 'doctor-1', 
+      email: 'dr.sihat@hospital.com',
+      full_name: 'Dr. Sihat Permana',
+      role: 'doctor',
     });
     
-    // Create doctor record for RSUD Kabupaten Bekasi
-    await storage.createDoctor({
-      user_id: 'doctor-1',
-      full_name: 'dr. Yogiek Febrilianto Sp.P',
-      specialization: 'Pulmonologi',
-      license_number: 'SP001234567',
-      hospital: 'RSUD Kabupaten Bekasi',
-      phone: '081234567899',
-    });
-    
-    // Create patient data for pilot study participants in Bekasi, West Java
+    // Create patient data for the patient users
     const patient1 = await storage.createPatient({
       user_id: 'patient-1',
       doctor_id: 'doctor-1',
-      full_name: 'Dyanata Irdina Anthea',
-      nik: '3217234567890123',
-      birth_date: '2002-01-15',
-      gender: 'female',
-      address: 'Bekasi, West Java, Indonesia',
+      full_name: 'Yogiek Febrilianto',
+      nik: '3201234567890123',
+      birth_date: '1995-03-12',
+      gender: 'male',
+      address: 'Jl. Merdeka No. 45, Bandung',
       phone: '081234567890',
-      emergency_contact: 'Keluarga Anthea',
+      emergency_contact: 'Ibu Febrilianto',
       emergency_phone: '081234567891',
     });
     
@@ -466,81 +446,52 @@ const addMockUsers = async () => {
       user_id: 'patient-2',
       doctor_id: 'doctor-1',
       full_name: 'Nabila Alya Zahida',
-      nik: '3217234567890124',
-      birth_date: '2001-07-20',
+      nik: '3201234567890124',
+      birth_date: '1998-07-20',
       gender: 'female',
-      address: 'Bekasi, West Java, Indonesia',
+      address: 'Jl. Sudirman No. 88, Jakarta',
       phone: '081234567892',
-      emergency_contact: 'Keluarga Zahida',
+      emergency_contact: 'Ayah Zahida',
       emergency_phone: '081234567893',
     });
     
     const patient3 = await storage.createPatient({
       user_id: 'patient-3',
       doctor_id: 'doctor-1',
-      full_name: 'Sari Wulandari',
-      nik: '3217234567890125',
-      birth_date: '1979-05-08',
+      full_name: 'Dyanata Irdina Anthea',
+      nik: '3201234567890125',
+      birth_date: '1997-11-08',
       gender: 'female',
-      address: 'Bekasi, West Java, Indonesia',
+      address: 'Jl. Diponegoro No. 22, Yogyakarta',
       phone: '081234567894',
-      emergency_contact: 'Suami',
+      emergency_contact: 'Keluarga Anthea',
       emergency_phone: '081234567895',
     });
     
-    const patient4 = await storage.createPatient({
-      user_id: 'patient-4',
-      doctor_id: 'doctor-1',
-      full_name: 'Budi Santoso',
-      nik: '3217234567890126',
-      birth_date: '1986-12-03',
-      gender: 'male',
-      address: 'Bekasi, West Java, Indonesia',
-      phone: '081234567896',
-      emergency_contact: 'Istri',
-      emergency_phone: '081234567897',
-    });
+    // Use patient1 as the default patient for creating regimen
+    const patient = patient1;
     
-    // Create treatment regimens for pilot study patients
-    // Patient 1 (Dyanata) - Main participant
-    const regimen1 = await storage.createRegimen({
-      patient_id: patient1.id,
-      name: 'TB Intensive Phase - Pilot Study',
+    // Create active regimen for patient 1 (Yogiek)
+    const regimen = await storage.createRegimen({
+      patient_id: patient.id,
+      name: 'TB Intensive Phase',
       phase: 'intensive',
-      start_date: new Date('2024-08-01'),
-      end_date: new Date('2025-02-01'), // 6 months
+      start_date: new Date(),
+      end_date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), // 60 days
       is_active: true,
     });
     
+    // Create medications for the regimen
     await storage.createMedication({
-      regimen_id: regimen1.id,
-      name: 'Rifampin + Isoniazid + Ethambutol + Pyrazinamide (4FDC)',
+      regimen_id: regimen.id,
+      name: 'Rifampin + Isoniazid + Ethambutol + Pyrazinamide',
       dosage: '600mg + 300mg + 800mg + 1500mg',
       frequency: '1x daily',
       schedule: ['08:00'],
-      instructions: 'Diminum setelah makan pagi, hindari susu dan antasida. Bagian dari pilot study SihatTB.',
+      instructions: 'Diminum setelah makan pagi, hindari susu dan antasida',
     });
     
-    // Patient 2 (Nabila) - Co-researcher participant
-    const regimen2 = await storage.createRegimen({
-      patient_id: patient2.id,
-      name: 'TB Continuation Phase - Pilot Study',
-      phase: 'continuation',
-      start_date: new Date('2024-06-15'),
-      end_date: new Date('2024-12-15'),
-      is_active: true,
-    });
-    
-    await storage.createMedication({
-      regimen_id: regimen2.id,
-      name: 'Rifampin + Isoniazid (2FDC)',
-      dosage: '600mg + 300mg',
-      frequency: '1x daily',
-      schedule: ['08:00'],
-      instructions: 'Fase lanjutan pengobatan TB. Monitoring melalui aplikasi SihatTB.',
-    });
-    
-    console.log('Research-based seed data added: Dr. Yogiek Febrilianto Sp.P at RSUD Kabupaten Bekasi with pilot study patients from Bekasi, West Java');
+    console.log('Mock users and patient data added for testing');
   } catch (error) {
     console.log('Error adding mock data:', error.message);
   }
