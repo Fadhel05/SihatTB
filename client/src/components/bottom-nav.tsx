@@ -74,7 +74,7 @@ export default function BottomNav() {
           
           // Regular navigation items
           return (
-            <Link key={item.path} href={item.path}>
+            <Link key={item.path} href={item.path!}>
               <button 
                 className="flex flex-col items-center space-y-1 py-2 px-3 min-h-[44px] transition-colors text-[#000000]"
                 data-testid={`nav-${item.label.toLowerCase()}`}
