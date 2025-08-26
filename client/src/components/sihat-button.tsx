@@ -11,7 +11,7 @@ export function SihatButton() {
   return (
     <Button
       onClick={handleSihatClick}
-      className="fixed bottom-6 left-1/2 transform -translate-x-1/2 h-16 w-16 rounded-full bg-gradient-to-br from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue shadow-xl border-2 border-white/20 z-50 p-2"
+      className="fixed bottom-6 left-1/2 transform -translate-x-1/2 h-20 w-20 rounded-full bg-gradient-to-br from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue shadow-xl border-2 border-white/20 z-50 p-2"
       size="icon"
       data-testid="button-sihat"
       title="Tanya Sihat AI"
