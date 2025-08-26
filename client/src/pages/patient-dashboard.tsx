@@ -112,7 +112,7 @@ export default function PatientDashboard() {
             <HexagonLogo size="sm" />
             <div>
               <h1 className="text-lg font-semibold" data-testid="text-welcome">
-                Selamat datang, {getDisplayName(user?.email || '', patient?.full_name)}
+                Selamat datang!
               </h1>
               <p className="text-sky-100 text-sm">Pasien TB</p>
             </div>
