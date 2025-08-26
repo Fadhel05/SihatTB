@@ -414,9 +414,43 @@ const addMockUsers = async () => {
       role: 'doctor',
     });
     
-    console.log('Mock users added for testing');
+    // Create patient data for the patient user
+    const patient = await storage.createPatient({
+      user_id: 'patient-user-1',
+      doctor_id: 'doctor-user-1',
+      full_name: 'Sari Maharani',
+      nik: '3201234567890123',
+      birth_date: '1990-05-15',
+      gender: 'female',
+      address: 'Jl. Sehat No. 123, Jakarta Selatan',
+      phone: '081234567890',
+      emergency_contact: 'Budi Maharani (Suami)',
+      emergency_phone: '081234567891',
+    });
+    
+    // Create active regimen for patient
+    const regimen = await storage.createRegimen({
+      patient_id: patient.id,
+      name: 'TB Intensive Phase',
+      phase: 'intensive',
+      start_date: new Date(),
+      end_date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), // 60 days
+      is_active: true,
+    });
+    
+    // Create medications for the regimen
+    await storage.createMedication({
+      regimen_id: regimen.id,
+      name: 'Rifampin + Isoniazid + Ethambutol + Pyrazinamide',
+      dosage: '600mg + 300mg + 800mg + 1500mg',
+      frequency: '1x daily',
+      schedule: ['08:00'],
+      instructions: 'Diminum setelah makan pagi, hindari susu dan antasida',
+    });
+    
+    console.log('Mock users and patient data added for testing');
   } catch (error) {
-    // Users might already exist
+    console.log('Error adding mock data:', error.message);
   }
 };
 
