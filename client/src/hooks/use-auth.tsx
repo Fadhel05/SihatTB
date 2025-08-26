@@ -30,7 +30,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         'doctor-1': { role: 'doctor', email: 'dr.sihat@hospital.com' },
       };
       
-      return mockProfiles[userId] || { role: 'patient', email: 'user@example.com' };
+      // Map real email addresses to IDs for proper authentication
+      const emailToId: Record<string, string> = {
+        'febriliantoyogiek@gmail.com': 'patient-1',
+        'nabilaalyazhd@gmail.com': 'patient-2', 
+        'dyanatairdinaanthea@gmail.com': 'patient-3',
+        'dr.sihat@hospital.com': 'doctor-1'
+      };
+      
+      // If userId looks like an email, map it to ID
+      const actualUserId = userId.includes('@') ? (emailToId[userId] || userId) : userId;
+      
+      return mockProfiles[actualUserId] || { role: 'patient', email: 'user@example.com' };
     } catch (error) {
       console.error('Error in fetchUserProfile:', error);
       return null;
@@ -136,17 +147,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Berhasil masuk",
-        description: "Selamat datang kembali!",
-      });
+      // For development, use mock authentication
+      const emailToId: Record<string, string> = {
+        'febriliantoyogiek@gmail.com': 'patient-1',
+        'nabilaalyazhd@gmail.com': 'patient-2',
+        'dyanatairdinaanthea@gmail.com': 'patient-3',
+        'dr.sihat@hospital.com': 'doctor-1'
+      };
+      
+      const userId = emailToId[email];
+      if (!userId) {
+        throw new Error('Email tidak terdaftar');
+      }
+      
+      // Simulate successful auth by setting user data directly
+      const profile = await fetchUserProfile(userId);
+      if (profile) {
+        setUser({
+          id: userId,
+          email: profile.email,
+          role: profile.role,
+        });
+        
+        toast({
+          title: "Berhasil masuk",
+          description: "Selamat datang kembali!",
+        });
+      } else {
+        throw new Error('Profil pengguna tidak ditemukan');
+      }
     } catch (error: any) {
       toast({
         title: "Error",

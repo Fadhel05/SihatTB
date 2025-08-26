@@ -398,23 +398,23 @@ export const storage = new MemStorage();
 // Add mock users for testing
 const addMockUsers = async () => {
   try {
-    // Create mock patient profiles
+    // Create mock patient profiles with consistent IDs
     await storage.createProfile({
-      id: 'patient-user-1',
+      id: 'patient-1',
       email: 'febriliantoyogiek@gmail.com',
       full_name: 'Yogiek Febrilianto',
       role: 'patient',
     });
     
     await storage.createProfile({
-      id: 'patient-user-2',
+      id: 'patient-2',
       email: 'nabilaalyazhd@gmail.com',
       full_name: 'Nabila Alya Zahida',
       role: 'patient',
     });
     
     await storage.createProfile({
-      id: 'patient-user-3',
+      id: 'patient-3',
       email: 'dyanatairdinaanthea@gmail.com',
       full_name: 'Dyanata Irdina Anthea',
       role: 'patient',
@@ -422,7 +422,7 @@ const addMockUsers = async () => {
     
     // Create mock doctor profile
     await storage.createProfile({
-      id: 'doctor-user-1', 
+      id: 'doctor-1', 
       email: 'dr.sihat@hospital.com',
       full_name: 'Dr. Sihat Permana',
       role: 'doctor',
@@ -430,8 +430,8 @@ const addMockUsers = async () => {
     
     // Create patient data for the patient users
     const patient1 = await storage.createPatient({
-      user_id: 'patient-user-1',
-      doctor_id: 'doctor-user-1',
+      user_id: 'patient-1',
+      doctor_id: 'doctor-1',
       full_name: 'Yogiek Febrilianto',
       nik: '3201234567890123',
       birth_date: '1995-03-12',
@@ -443,8 +443,8 @@ const addMockUsers = async () => {
     });
     
     const patient2 = await storage.createPatient({
-      user_id: 'patient-user-2',
-      doctor_id: 'doctor-user-1',
+      user_id: 'patient-2',
+      doctor_id: 'doctor-1',
       full_name: 'Nabila Alya Zahida',
       nik: '3201234567890124',
       birth_date: '1998-07-20',
@@ -456,8 +456,8 @@ const addMockUsers = async () => {
     });
     
     const patient3 = await storage.createPatient({
-      user_id: 'patient-user-3',
-      doctor_id: 'doctor-user-1',
+      user_id: 'patient-3',
+      doctor_id: 'doctor-1',
       full_name: 'Dyanata Irdina Anthea',
       nik: '3201234567890125',
       birth_date: '1997-11-08',
