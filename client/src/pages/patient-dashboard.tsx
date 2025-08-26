@@ -11,6 +11,17 @@ import BottomNav from '@/components/bottom-nav';
 import HexagonLogo from '@/components/hexagon-logo';
 import { Patient, Medication } from '@shared/schema';
 
+// Mapping email ke nama panggilan
+const getDisplayName = (email: string, fullName?: string) => {
+  const emailToNickname: Record<string, string> = {
+    'febriliantoyogiek@gmail.com': 'Yogiek',
+    'nabilaalyazhd@gmail.com': 'Alya', 
+    'dyanatairdinaanthea@gmail.com': 'Nata'
+  };
+  
+  return emailToNickname[email] || fullName || 'Pasien';
+};
+
 export default function PatientDashboard() {
   const { user, signOut } = useAuth();
 
@@ -101,7 +112,7 @@ export default function PatientDashboard() {
             <HexagonLogo size="sm" />
             <div>
               <h1 className="text-lg font-semibold" data-testid="text-welcome">
-                Selamat datang, {patient?.full_name || 'Pasien'}
+                Selamat datang, {getDisplayName(user?.email || '', patient?.full_name)}
               </h1>
               <p className="text-sky-100 text-sm">Pasien TB</p>
             </div>

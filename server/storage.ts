@@ -398,11 +398,25 @@ export const storage = new MemStorage();
 // Add mock users for testing
 const addMockUsers = async () => {
   try {
-    // Create mock patient profile
+    // Create mock patient profiles
     await storage.createProfile({
       id: 'patient-user-1',
-      email: 'sari.patient@email.com',
-      full_name: 'Sari Maharani',
+      email: 'febriliantoyogiek@gmail.com',
+      full_name: 'Yogiek Febrilianto',
+      role: 'patient',
+    });
+    
+    await storage.createProfile({
+      id: 'patient-user-2',
+      email: 'nabilaalyazhd@gmail.com',
+      full_name: 'Nabila Alya Zahida',
+      role: 'patient',
+    });
+    
+    await storage.createProfile({
+      id: 'patient-user-3',
+      email: 'dyanatairdinaanthea@gmail.com',
+      full_name: 'Dyanata Irdina Anthea',
       role: 'patient',
     });
     
@@ -414,21 +428,50 @@ const addMockUsers = async () => {
       role: 'doctor',
     });
     
-    // Create patient data for the patient user
-    const patient = await storage.createPatient({
+    // Create patient data for the patient users
+    const patient1 = await storage.createPatient({
       user_id: 'patient-user-1',
       doctor_id: 'doctor-user-1',
-      full_name: 'Sari Maharani',
+      full_name: 'Yogiek Febrilianto',
       nik: '3201234567890123',
-      birth_date: '1990-05-15',
-      gender: 'female',
-      address: 'Jl. Sehat No. 123, Jakarta Selatan',
+      birth_date: '1995-03-12',
+      gender: 'male',
+      address: 'Jl. Merdeka No. 45, Bandung',
       phone: '081234567890',
-      emergency_contact: 'Budi Maharani (Suami)',
+      emergency_contact: 'Ibu Febrilianto',
       emergency_phone: '081234567891',
     });
     
-    // Create active regimen for patient
+    const patient2 = await storage.createPatient({
+      user_id: 'patient-user-2',
+      doctor_id: 'doctor-user-1',
+      full_name: 'Nabila Alya Zahida',
+      nik: '3201234567890124',
+      birth_date: '1998-07-20',
+      gender: 'female',
+      address: 'Jl. Sudirman No. 88, Jakarta',
+      phone: '081234567892',
+      emergency_contact: 'Ayah Zahida',
+      emergency_phone: '081234567893',
+    });
+    
+    const patient3 = await storage.createPatient({
+      user_id: 'patient-user-3',
+      doctor_id: 'doctor-user-1',
+      full_name: 'Dyanata Irdina Anthea',
+      nik: '3201234567890125',
+      birth_date: '1997-11-08',
+      gender: 'female',
+      address: 'Jl. Diponegoro No. 22, Yogyakarta',
+      phone: '081234567894',
+      emergency_contact: 'Keluarga Anthea',
+      emergency_phone: '081234567895',
+    });
+    
+    // Use patient1 as the default patient for creating regimen
+    const patient = patient1;
+    
+    // Create active regimen for patient 1 (Yogiek)
     const regimen = await storage.createRegimen({
       patient_id: patient.id,
       name: 'TB Intensive Phase',

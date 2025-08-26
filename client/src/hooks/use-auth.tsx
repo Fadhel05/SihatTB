@@ -24,8 +24,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // For now, mock profile data until Supabase is fully set up
       // In production, this will fetch from Supabase profiles table
       const mockProfiles: Record<string, { role: 'patient' | 'doctor', email: string }> = {
-        'patient-1': { role: 'patient', email: 'sari.patient@email.com' },
-        'patient-2': { role: 'patient', email: 'budi.patient@email.com' },
+        'patient-1': { role: 'patient', email: 'febriliantoyogiek@gmail.com' },
+        'patient-2': { role: 'patient', email: 'nabilaalyazhd@gmail.com' },
+        'patient-3': { role: 'patient', email: 'dyanatairdinaanthea@gmail.com' },
         'doctor-1': { role: 'doctor', email: 'dr.sihat@hospital.com' },
       };
       
