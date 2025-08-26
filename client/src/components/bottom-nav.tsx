@@ -8,10 +8,10 @@ export default function BottomNav() {
 
   const navItems = [
     { path: '/patient', icon: Home, label: 'Home' },
-    { path: '/education', icon: BookOpen, label: 'Edukasi' },
+    { path: '/patient/education', icon: BookOpen, label: 'Edukasi' },
     { path: '/sihat', icon: null, label: 'Sihat', isSpecial: true },
-    { path: '/complaints', icon: MessageCircle, label: 'Keluhan' },
-    { path: '/profile', icon: User, label: 'Profil' },
+    { path: '/patient/complaints', icon: MessageCircle, label: 'Keluhan' },
+    { path: '/patient/profile', icon: User, label: 'Profil' },
   ];
 
   return (

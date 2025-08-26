@@ -234,10 +234,10 @@ export default function Complaints() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <CardTitle className="text-lg" data-testid={`complaint-title-${complaint.id}`}>
-                        {complaint.title}
+                        Keluhan #{complaint.id.slice(0, 8)}
                       </CardTitle>
                       <p className="text-sm text-slate-500 mt-1">
-                        {formatDate(complaint.createdAt?.toString() || '')}
+                        {formatDate(complaint.created_at?.toString() || '')}
                       </p>
                     </div>
                     <Badge 
@@ -251,14 +251,14 @@ export default function Complaints() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-slate-700 mb-4" data-testid={`complaint-description-${complaint.id}`}>
-                    {complaint.description}
+                    {complaint.text}
                   </p>
                   
-                  {complaint.response && (
+                  {complaint.doctor_response && (
                     <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
                       <h4 className="font-medium text-blue-800 mb-2">Respons Dokter:</h4>
                       <p className="text-blue-700" data-testid={`complaint-response-${complaint.id}`}>
-                        {complaint.response}
+                        {complaint.doctor_response}
                       </p>
                     </div>
                   )}

@@ -6,78 +6,23 @@ import { insertProfileSchema, insertPatientSchema, insertComplaintSchema, insert
 import * as jwt from 'jsonwebtoken';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication middleware with Supabase JWT validation
+  // Development mock authentication middleware
   const requireAuth = async (req: any, res: any, next: any) => {
     try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ message: "Authentication required" });
-      }
-      
-      const token = authHeader.split(' ')[1];
-      
-      // For now, we'll decode the JWT without verification since we don't have the Supabase JWT secret
-      // In production, verify with Supabase JWT secret
-      const decoded = jwt.decode(token) as any;
-      
-      if (!decoded || !decoded.sub) {
-        return res.status(401).json({ message: "Invalid token" });
-      }
+      // In development, check for mock user ID in headers or use default
+      const mockUserId = req.headers['x-user-id'] || 'patient-1'; // Default to patient-1 for demo
       
       // Try to get user profile from our database
-      let profile = await storage.getProfile(decoded.sub);
+      let profile = await storage.getProfile(mockUserId);
       
-      // If profile doesn't exist, create a mock one for development
+      // If profile doesn't exist, fallback to patient-1 (this should not happen with seeded data)
       if (!profile) {
-        const mockRole = decoded.sub.includes('doctor') ? 'doctor' : 'patient';
-        profile = await storage.createProfile({
-          id: decoded.sub,
-          email: decoded.email || 'user@example.com',
-          full_name: 'User Name',
-          role: mockRole,
-        });
-        
-        // If it's a patient, also create patient data
-        if (mockRole === 'patient') {
-          const patient = await storage.createPatient({
-            user_id: decoded.sub,
-            doctor_id: 'doctor-user-1', // Link to our mock doctor
-            full_name: 'User Name',
-            nik: '3201234567890000',
-            birth_date: '1990-01-01',
-            gender: 'male',
-            address: 'Alamat User',
-            phone: '081234567890',
-            emergency_contact: 'Emergency Contact',
-            emergency_phone: '081234567891',
-          });
-          
-          // Create active regimen
-          const regimen = await storage.createRegimen({
-            patient_id: patient.id,
-            name: 'TB Intensive Phase',
-            phase: 'intensive',
-            start_date: new Date(),
-            end_date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
-            is_active: true,
-          });
-          
-          // Create medication
-          await storage.createMedication({
-            regimen_id: regimen.id,
-            name: 'Rifampin + Isoniazid + Ethambutol + Pyrazinamide',
-            dosage: '600mg + 300mg + 800mg + 1500mg',
-            frequency: '1x daily',
-            schedule: ['08:00'],
-            instructions: 'Diminum setelah makan pagi',
-          });
-          
-          // Patient data auto-created
-        }
+        return res.status(404).json({ message: "User profile not found" });
       }
+          
       
       req.user = {
-        id: decoded.sub,
+        id: mockUserId,
         role: profile.role,
         email: profile.email
       };

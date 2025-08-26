@@ -21,6 +21,7 @@ import IslamicHealth from "@/pages/islamic-health";
 import FastingGuide from "@/pages/fasting-guide";
 import DoctorPatients from "@/pages/doctor-patients";
 import DoctorPatientDetail from "@/pages/doctor-patient-detail";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ 
@@ -143,6 +144,12 @@ function Router() {
       <Route path="/patient/fasting-guide">
         <ProtectedRoute requiredRole="patient">
           <FastingGuide />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/patient/profile">
+        <ProtectedRoute requiredRole="patient">
+          <Profile />
         </ProtectedRoute>
       </Route>
       
