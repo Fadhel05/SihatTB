@@ -259,7 +259,7 @@ async function seedData() {
     console.log("✅ Lab results created");
 
     console.log("🎉 Data seeding completed successfully!");
-    console.log("\\n📝 Sample data created:");
+    console.log("\n📝 Sample data created:");
     console.log("- 1 Doctor profile");
     console.log("- 3 Patient profiles with regimens");
     console.log("- 3 Medication schedules");
@@ -267,9 +267,9 @@ async function seedData() {
     console.log("- 3 Appointments");
     console.log("- 7 Education posts");
     console.log("- 2 Lab results");
-    console.log("\\n🔐 Test credentials:");
-    console.log("Doctor: dr.sihat@hospital.com");
-    console.log("Patients: sari.patient@email.com, budi.patient@email.com, rina.patient@email.com");
+    console.log("\n🔐 Test credentials:");
+    console.log("Doctor: dr.sihat@hospital.com (dr. Yogiek Febrilianto Sp.P) / password: doctor123");
+    console.log("Patients: sari.patient@email.com, budi.patient@email.com, rina.patient@email.com / password: patient123");
 
   } catch (error) {
     console.error("❌ Error seeding data:", error);
