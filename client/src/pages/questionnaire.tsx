@@ -112,11 +112,17 @@ const sideEffectOptions = [
 
 export default function Questionnaire() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(3); // Start at step 3 for testing
+  const [testValue, setTestValue] = useState('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  console.log('Questionnaire component mounted, current step:', currentStep);
+  console.log('Test value:', testValue);
 
   const progress = (currentStep / TOTAL_STEPS) * 100;
+  
+  console.log('Progress calculated:', progress, 'Current step:', currentStep);
 
   // Forms for each step
   const symptomsForm = useForm({
@@ -147,6 +153,9 @@ export default function Questionnaire() {
       workExposure: "",
     },
   });
+  
+  console.log('Social form initialized:', socialForm);
+  console.log('Social form values:', socialForm.getValues());
 
   const adherenceForm = useForm({
     resolver: zodResolver(adherenceSchema),
@@ -458,6 +467,20 @@ export default function Questionnaire() {
             <p className="text-slate-600 mb-6">Informasi tentang lingkungan tempat tinggal:</p>
             
             <div className="space-y-6">
+              {/* Debug test button */}
+              <div className="p-4 bg-yellow-100 rounded-lg">
+                <p className="text-sm font-medium mb-2">Debug Test (Current: {testValue})</p>
+                <button 
+                  onClick={() => {
+                    console.log('Test button clicked!');
+                    setTestValue('button-clicked-' + Date.now());
+                  }}
+                  className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                >
+                  Test Click
+                </button>
+              </div>
+              
               <div>
                 <Label className="text-base font-medium">Kondisi tempat tinggal:</Label>
                 <Controller
