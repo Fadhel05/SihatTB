@@ -47,36 +47,6 @@ export default {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        // Enhanced design tokens
-        primary: {
-          50: '#eef5ff',
-          100: '#dbeafe', 
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
-        },
-        teal: {
-          600: '#0ea5e9'
-        },
-        success: {
-          600: '#16a34a'
-        },
-        warning: {
-          600: '#d97706'
-        },
-        danger: {
-          600: '#dc2626'
-        },
-        surface: {
-          DEFAULT: '#f6f8fb'
-        },
         // Medical-focused color scheme
         'medical': {
           primary: 'var(--medical-primary)',

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -110,13 +110,18 @@ export default function Login() {
 
                 <Button 
                   type="submit" 
-                  variant="primary"
-                  fullWidth
-                  loading={form.formState.isSubmitting}
+                  className="w-full bg-gradient-to-r from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={form.formState.isSubmitting}
                   data-testid="button-login"
                 >
-                  Masuk
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                      Memproses...
+                    </>
+                  ) : (
+                    'Masuk'
+                  )}
                 </Button>
               </form>
             </Form>

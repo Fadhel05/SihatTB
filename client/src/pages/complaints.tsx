@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { MessageSquare, Plus, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { SihatFab } from '@/components/SihatFab';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -172,10 +172,10 @@ export default function Complaints() {
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button 
-                variant="primary"
-                leftIcon={<Plus className="w-4 h-4" />}
+                className="bg-sihat-blue hover:bg-sihat-dark-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200"
                 data-testid="button-new-complaint"
               >
+                <Plus className="w-4 h-4 mr-2 text-white" />
                 Keluhan Baru
               </Button>
             </DialogTrigger>
@@ -227,18 +227,25 @@ export default function Complaints() {
                       type="button"
                       variant="ghost"
                       onClick={() => setDialogOpen(false)}
+                      className="text-slate-600 hover:bg-slate-100 min-h-[44px] transition-all duration-200"
                       data-testid="button-cancel-complaint"
                     >
                       Batal
                     </Button>
                     <Button 
                       type="submit"
-                      variant="primary"
-                      loading={createComplaintMutation.isPending}
+                      className="bg-sihat-blue hover:bg-sihat-dark-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       disabled={createComplaintMutation.isPending}
                       data-testid="button-submit-complaint"
                     >
-                      Kirim Keluhan
+                      {createComplaintMutation.isPending ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                          Mengirim...
+                        </>
+                      ) : (
+                        'Kirim Keluhan'
+                      )}
                     </Button>
                   </div>
                 </form>
