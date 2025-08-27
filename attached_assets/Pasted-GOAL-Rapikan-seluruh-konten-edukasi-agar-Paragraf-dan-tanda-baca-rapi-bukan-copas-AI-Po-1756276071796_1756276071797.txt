@@ -1,0 +1,144 @@
+GOAL
+Rapikan seluruh konten edukasi agar:
+- Paragraf dan tanda baca rapi (bukan “copas AI”).
+- Poin-poin jadi bullet list asli, subjudul jelas.
+- Tampilan mobile iOS enak dibaca (tipografi, spasi, lebar baris).
+
+HASIL YANG DIHARAPKAN
+- Halaman detail artikel menggunakan Markdown + Tailwind Typography.
+- Otomatis: rapikan spasi, kapitalisasi “TB”, akhiri kalimat dengan titik, ganti list “- ...”/“1.” menjadi <ul>/<ol>.
+- Subbagian seperti “**Untuk Penderita TB:**” dan “**Untuk Orang Sehat:**” menjadi subjudul (### …).
+- Tidak ada kalimat terlalu panjang; pecah menjadi 2–3 kalimat bila > 24 kata.
+
+========================
+A) DEPENDENSI & TAILWIND
+========================
+1) Install paket render & polish:
+   npm i react-markdown remark-gfm remark-smartypants remark-breaks
+   npm i @tailwindcss/typography
+
+2) Aktifkan plugin tipografi:
+   // tailwind.config.js
+   module.exports = { content: ["./index.html","./src/**/*.{ts,tsx}"],
+     theme:{ extend:{} }, plugins:[require("@tailwindcss/typography")] };
+
+========================
+B) UTIL RAPIHKAN TEKS
+========================
+Buat file: src/lib/polishIndonesianText.ts
+Isi fungsi yang MENORMALKAN teks sebelum render:
+
+export function polishIndonesianText(raw: string) {
+  if (!raw) return "";
+
+  let s = raw.trim();
+
+  // 1) Normalisasi spasi & baris
+  s = s.replace(/[ \t]+\n/g, "\n")                 // spasi di akhir baris
+       .replace(/\n{3,}/g, "\n\n")                 // maksimal 1 baris kosong
+       .replace(/[ ]{2,}/g, " ");                  // spasi ganda dalam kalimat
+
+  // 2) Kapitalisasi TB konsisten
+  s = s.replace(/\btb\b/gi, "TB");
+
+  // 3) Pastikan titik di akhir kalimat (kecuali sudah ada . ! ? atau : diakhiri daftar)
+  s = s.replace(/([^\.\!\?\:\n])\n/g, "$1.\n");
+
+  // 4) Ubah " - " atau "•" menjadi bullet markdown
+  s = s.replace(/\n\s*[-•]\s+/g, "\n- ");
+
+  // 5) Ubah daftar bernomor "1. 2. 3." menjadi ordered list markdown
+  s = s.replace(/\n\s*(\d+)\.\s+/g, (m)=> "\n1. ");
+
+  // 6) Promosikan subbagian berbentuk **Judul:** menjadi ### Judul
+  s = s.replace(/\*\*(.+?)\:\*\*/g, "### $1")
+       .replace(/\*\*(Untuk [^\*]+?)\:\*\*/g, "### $1");
+
+  // 7) Rapi tanda baca umum
+  s = s.replace(/ ,/g, ", ")
+       .replace(/ \./g, ". ")
+       .replace(/\s+\)/g, ")")
+       .replace(/\(\s+/g, "(")
+       .replace(/:\s*,/g, ": ")
+       .replace(/\.{3,}/g, "…");
+
+  // 8) Potong kalimat terlalu panjang (opsional ringan)
+  s = s.split("\n").map(line=>{
+    if (!line || line.startsWith("-") || line.startsWith("###")) return line;
+    const parts = line.split(/(?<=\.)\s+/); // pecah berdasar titik
+    return parts.map(p=>{
+      const words = p.trim().split(/\s+/);
+      if (words.length > 28) {
+        // sisipkan titik sebelum 24 kata untuk keterbacaan
+        return words.slice(0,24).join(" ") + ". " + words.slice(24).join(" ");
+      }
+      return p;
+    }).join(" ");
+  }).join("\n");
+
+  return s.trim();
+}
+
+========================
+C) KOMPONEN RENDER ARTIKEL
+========================
+1) Buat/ubah komponen detail artikel: src/features/education/ArticleDetail.tsx
+   - Ambil konten artikel (string).
+   - Proses dengan polishIndonesianText().
+   - Render pakai <ReactMarkdown> + remarkGfm + remarkSmartypants + remarkBreaks.
+   - Bungkus dengan kelas tipografi Tailwind: "prose prose-slate max-w-none prose-p:my-2 prose-li:my-1 prose-h3:mt-4"
+
+Contoh:
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkSmartypants from "remark-smartypants";
+import remarkBreaks from "remark-breaks";
+import { polishIndonesianText } from "@/lib/polishIndonesianText";
+
+export function ArticleDetail({ title, body, meta }) {
+  const clean = polishIndonesianText(body);
+  return (
+    <div className="p-4">
+      <header className="mb-3">
+        <p className="text-xs text-muted-foreground">{meta?.tag} • {meta?.date}</p>
+        <h1 className="text-xl font-semibold leading-tight">{title}</h1>
+      </header>
+
+      <article className="prose prose-slate max-w-none prose-p:my-2 prose-li:my-1 prose-h3:mt-4">
+        <ReactMarkdown remarkPlugins={[remarkGfm, remarkSmartypants, remarkBreaks]}>
+          {clean}
+        </ReactMarkdown>
+      </article>
+
+      <button className="mt-4 btn btn-outline" onClick={() => history.back()}>
+        Kembali ke Daftar Artikel
+      </button>
+    </div>
+  );
+}
+
+2) Pastikan semua halaman detail edukasi menggunakan komponen ini.
+
+========================
+D) GAYA TIPOGRAFI & MOBILE
+========================
+- Tambahkan di global styles (src/index.css):
+  .prose { line-height: 1.7; }
+  .prose p { text-wrap: pretty; }
+  .prose ul { padding-left: 1.25rem; }
+  .prose h3 { font-size: 1rem; font-weight: 600; }
+- Pastikan container konten memiliki max-width ~640px pada layar besar; tetap full pada mobile.
+- Gunakan “safe-bottom” untuk tombol kembali jika ada bottom-nav:
+  <div className="pb-[calc(env(safe-area-inset-bottom,0)+16px)]">…</div>
+
+========================
+E) UJI CEPAT (ACCEPTANCE)
+========================
+- Teks panjang otomatis terbagi menjadi paragraf rapi; tidak ada spasi ganda.
+- “Untuk Penderita TB” dan “Untuk Orang Sehat” tampil sebagai subjudul (### …).
+- Daftar pencegahan tampil sebagai bullet list <ul><li>…</li></ul>.
+- Tidak ada baris kalimat yang berakhir tanpa tanda baca (kecuali judul/subjudul).
+- Mobile iOS: ukuran huruf nyaman, jarak baris lega, tidak “mepet”.
+- Lighthouse Accessibility ≥ 90 untuk halaman artikel.
+
+SELESAIKAN lalu jelaskan file yang diubah. Jika ada artikel lama di database, prosesnya dilakukan saat render (runtime), jadi tidak perlu migrasi data.
