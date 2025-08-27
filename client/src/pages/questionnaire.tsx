@@ -185,10 +185,13 @@ export default function Questionnaire() {
   // Submit mutation
   const submitMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest("/api/questionnaire", {
+      const response = await fetch("/api/questionnaire", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      if (!response.ok) throw new Error("Failed to submit questionnaire");
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -287,11 +290,12 @@ export default function Questionnaire() {
                   render={({ field }) => (
                     <label className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors">
                       <Checkbox 
-                        checked={field.value?.includes(symptom.id) || false}
+                        checked={(field.value as string[] || []).includes(symptom.id)}
                         onCheckedChange={(checked) => {
+                          const currentSymptoms = field.value as string[] || [];
                           const updatedSymptoms = checked
-                            ? [...(field.value || []), symptom.id]
-                            : (field.value || []).filter((id: string) => id !== symptom.id);
+                            ? [...currentSymptoms, symptom.id]
+                            : currentSymptoms.filter((id: string) => id !== symptom.id);
                           field.onChange(updatedSymptoms);
                         }}
                         data-testid={`checkbox-symptom-${symptom.id}`}
@@ -620,11 +624,12 @@ export default function Questionnaire() {
                       render={({ field }) => (
                         <label className="flex items-center space-x-2">
                           <Checkbox 
-                            checked={field.value?.includes(effect) || false}
+                            checked={(field.value as string[] || []).includes(effect)}
                             onCheckedChange={(checked) => {
+                              const currentEffects = field.value as string[] || [];
                               const updatedEffects = checked
-                                ? [...(field.value || []), effect]
-                                : (field.value || []).filter((e: string) => e !== effect);
+                                ? [...currentEffects, effect]
+                                : currentEffects.filter((e: string) => e !== effect);
                               field.onChange(updatedEffects);
                             }}
                           />
