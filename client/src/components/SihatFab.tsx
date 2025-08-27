@@ -144,7 +144,7 @@ export function SihatFab({ hideOnModal = false, className }: SihatFabProps) {
         className={cn(
           // Base positioning with iOS safe area
           'fixed z-40',
-          'bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] right-5',
+          'bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-5',
           // Size - 60-64px as specified
           'w-16 h-16',
           // Styling
