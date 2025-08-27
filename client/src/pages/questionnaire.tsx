@@ -123,16 +123,16 @@ export default function Questionnaire() {
     resolver: zodResolver(symptomsSchema),
     defaultValues: {
       symptoms: [],
-      severityLevel: undefined,
-      duration: undefined,
+      severityLevel: "",
+      duration: "",
     },
   });
 
   const historyForm = useForm({
     resolver: zodResolver(historySchema),
     defaultValues: {
-      previousTB: undefined,
-      familyHistory: undefined,
+      previousTB: "",
+      familyHistory: "",
       previousTreatment: "",
       allergies: "",
     },
@@ -141,29 +141,29 @@ export default function Questionnaire() {
   const socialForm = useForm({
     resolver: zodResolver(socialSchema),
     defaultValues: {
-      livingCondition: undefined,
-      ventilation: undefined,
-      smoking: undefined,
-      workExposure: undefined,
+      livingCondition: "",
+      ventilation: "",
+      smoking: "",
+      workExposure: "",
     },
   });
 
   const adherenceForm = useForm({
     resolver: zodResolver(adherenceSchema),
     defaultValues: {
-      medicationCompliance: undefined,
-      missedDoses: undefined,
+      medicationCompliance: "",
+      missedDoses: "",
       sideEffects: [],
-      difficultyLevel: undefined,
+      difficultyLevel: "",
     },
   });
 
   const mentalHealthForm = useForm({
     resolver: zodResolver(mentalHealthSchema),
     defaultValues: {
-      moodLevel: undefined,
-      anxietyLevel: undefined,
-      supportSystem: undefined,
+      moodLevel: "",
+      anxietyLevel: "",
+      supportSystem: "",
       additionalConcerns: "",
     },
   });

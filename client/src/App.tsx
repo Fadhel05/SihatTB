@@ -87,6 +87,12 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
+      <Route path="/questionnaire">
+        <ProtectedRoute requiredRole="patient">
+          <Questionnaire />
+        </ProtectedRoute>
+      </Route>
+      
       <Route path="/patient/questionnaire">
         <ProtectedRoute requiredRole="patient">
           <Questionnaire />
