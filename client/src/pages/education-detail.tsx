@@ -1,10 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkSmartypants from 'remark-smartypants';
+import remarkBreaks from 'remark-breaks';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import { Heart, Shield, BookOpen, Users, Calendar } from "lucide-react";
+import { polishIndonesianText } from '@/lib/polishIndonesianText';
 
 interface EducationPost {
   id: string;
@@ -107,17 +112,16 @@ export default function EducationDetail() {
             <CardTitle className="text-2xl leading-tight">{post.title}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div 
+            <article 
               data-testid="article-content"
-              className="prose prose-lg max-w-none"
-              style={{ fontSize: '18px', lineHeight: '1.8' }}
+              className="prose prose-slate max-w-none prose-p:my-2 prose-li:my-1 prose-h3:mt-4 prose-h3:mb-2 prose-ul:my-3 prose-ol:my-3"
             >
-              {post.body.split('\\n').map((paragraph, index) => (
-                <p key={index} className="mb-6">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+              <ReactMarkdown 
+                remarkPlugins={[remarkGfm, remarkSmartypants, remarkBreaks]}
+              >
+                {polishIndonesianText(post.body)}
+              </ReactMarkdown>
+            </article>
           </CardContent>
         </Card>
 
