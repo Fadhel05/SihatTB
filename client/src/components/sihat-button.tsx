@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import logoUrl from '@assets/logo sihat_1756214582354.png';
 
 export function SihatButton() {

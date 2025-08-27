@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useQuery } from '@tanstack/react-query';
 import { Users, Activity, MessageSquare, Calendar, Bell, Settings, UserPlus, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/card';
 import HexagonLogo from '@/components/hexagon-logo';
 import PatientInviteModal from '@/components/patient-invite-modal';

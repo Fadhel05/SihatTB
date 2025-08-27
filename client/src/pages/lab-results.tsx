@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FileText, Download, Calendar, User } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { SihatFab } from '@/components/SihatFab';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LabResult } from '@shared/schema';
 

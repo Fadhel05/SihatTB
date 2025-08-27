@@ -1,0 +1,125 @@
+TUJUAN
+Audit seluruh tombol/icon-button di aplikasi SihatTB. Perbaiki animasi & visibilitas ikon yang “menghilang” di background terang TANPA mengubah warna brand/icon. Gunakan outline/halo/shadow halus, state lengkap (focus/active/disabled), dan aksesibilitas keyboard.
+
+HASIL
+- Semua tombol/icon terlihat jelas pada background terang/putih meski ikon berwarna putih.
+- Animasi tekan halus (iOS-like): micro-scale/elevation, tanpa ubah warna.
+- Aksesibilitas: tap-target ≥44px, focus-ring jelas, ARIA benar, keyboard Enter/Space berfungsi.
+- Tidak ada double-submit. Ada spinner saat loading.
+- Laporan file yang diubah + contoh sebelum/sesudah.
+
+========================
+A) UTILITAS VISIBILITAS IKON (tanpa ubah warna)
+========================
+1) Tambahkan util CSS global (src/styles/icon-guard.css) dan impor ke entry styles:
+   /* Memberi halo/outline pada ikon agar terlihat di background terang,
+      tanpa mengubah warna ikon (fill/stroke tetap). */
+   .icon-guard {
+     /* garis tepi halus 1px via drop-shadow; efektif untuk ikon putih */
+     filter:
+       drop-shadow(0 0 0.5px rgba(0,0,0,.40))
+       drop-shadow(0 0 1px rgba(0,0,0,.25));
+   }
+   /* jika ikon berupa font (text icon) */
+   .icon-guard-text {
+     text-shadow:
+       0 0 .5px rgba(0,0,0,.40),
+       0 0 1px rgba(0,0,0,.25);
+   }
+   /* wadah chip transparan (tidak ubah warna ikon, hanya latar tipis) */
+   .icon-chip {
+     border-radius: 9999px;
+     padding: .375rem;              /* 6px → target >44px digabung container */
+     backdrop-filter: saturate(120%);
+     box-shadow:
+       0 0 0 1px rgba(0,0,0,.08) inset,
+       0 1px 2px rgba(0,0,0,.06);
+     background-color: rgba(0,0,0,.04);   /* sangat tipis; ikon tetap warna aslinya */
+   }
+   .icon-chip--pressed { box-shadow: 0 0 0 1px rgba(0,0,0,.12) inset; }
+
+   /* hormati prefers-reduced-motion */
+   @media (prefers-reduced-motion: reduce) {
+     .btn-press, .icon-press { transition: none !important; transform: none !important; }
+   }
+
+2) Untuk SVG lucide/react-icons:
+   - Pastikan ikon mewarisi warna dari tombol (fill="currentColor" atau stroke="currentColor").
+   - Tambahkan className "icon-guard" pada elemen <svg>.
+   - Jika ikon berbasis font, tambahkan “icon-guard-text”.
+
+========================
+B) KOMPONEN TERPUSAT TANPA UBAH WARNA
+========================
+1) Buat/upgrade `src/components/ui/Button.tsx`
+   - Props: variant ('solid'|'outline'|'ghost'|'link'|'fab'), size ('md'|'lg'), loading?, disabled?, leftIcon?, rightIcon?, ariaLabel?.
+   - Kelas dasar (Tailwind, TANPA ganti palet warna yang ada):
+     base: "btn-press inline-flex items-center justify-center gap-2 rounded-xl h-11 px-4 min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+     solid: "shadow-sm"
+     outline: "border border-black/10 bg-white"
+     ghost: "bg-transparent"
+     link: "underline underline-offset-2"
+     fab: "icon-chip fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0)+16px)] h-14 w-14 rounded-full z-40"
+   - Saat loading: tampilkan spinner kecil `<svg class="animate-spin h-5 w-5 icon-guard" .../>` dan disable.
+
+2) Buat/upgrade `src/components/ui/IconButton.tsx`
+   - Default kelas:
+     "icon-press inline-flex items-center justify-center rounded-xl h-11 w-11 icon-chip focus-visible:ring-2 focus-visible:ring-black/20 transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96]"
+   - Render anak <svg> dengan className "icon-guard".
+   - Tambah prop `selected?: boolean` → hanya tambahkan `icon-chip--pressed` (JANGAN ubah warna).
+
+3) Buat helper `pressable.tsx` untuk mencegah double-submit:
+   - Hiasan: debounce 300–400ms pada onClick, auto-disable saat promise pending.
+
+========================
+C) AUDIT & REFATOR MASSAL
+========================
+1) Cari & ganti semua tombol ad-hoc:
+   - Cari di repo: `<button`, `role="button"`, `onClick=`, komponen “Button”, “IconButton”, “Floating”.
+   - Gantikan dengan `<Button/>` atau `<IconButton/>` di atas (tanpa ubah warna tema).
+   - Khusus tombol ikon pada background putih (mis. wizard, kartu gejala):
+     - Bungkus ikon dengan `.icon-chip` dan tambahkan kelas `.icon-guard` ke <svg>.
+2) Wizard/Kuesioner (halaman yang dilaporkan):
+   - Untuk opsi gejala (ikon di sisi kiri) → pastikan ada halo:
+     container: "flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2"
+     icon wrapper: `<span class="icon-chip"><Icon class="icon-guard" /></span>`
+   - Tombol “Lanjut/Kembali” sticky di bawah:
+     wrapper: "sticky bottom-0 bg-gradient-to-t from-white to-white/70 backdrop-blur pb-[calc(env(safe-area-inset-bottom,0)+8px)] pt-2 z-30"
+
+========================
+D) ANIMASI & AKSESIBILITAS
+========================
+- Animasi: hanya `scale` + `shadow` pada active; **tidak mengubah warna**.
+- Focus-visible ring jelas (hitam/transparan 20%); tidak mengubah warna isi.
+- ARIA: tombol ikon wajib `aria-label`.
+- Tap-target minimal 44×44 (sudah ditetapkan pada h-11 w-11).
+- Keyboard: Space/Enter memicu klik; pastikan peran <button> asli, bukan <div>.
+
+========================
+E) STATE & FUNGSI
+========================
+- `disabled` menonaktifkan pointer-events & animasi.
+- `loading` → spinner + lock klik (debounce).
+- Semua submit form (keluhan/kuesioner/pengingat) menggunakan tombol `<Button loading>` dan digembok selama request; tampilkan toast manusiawi pada error.
+
+========================
+F) PENGUJIAN MANUAL
+========================
+Uji halaman:
+- Kuesioner gejala (ikon sebelumnya putih): sekarang terlihat jelas meski belum diklik.
+- FAB Sihat, tombol “Lanjut”, tombol icon lainnya: terlihat & animasi halus, tanpa ubah warna.
+- Perangkat iOS PWA (standalone) & Safari biasa: posisi safe-area ok; sticky footer ok.
+- Aksesibilitas dasar lulus (tab/reader fokus ke tombol dengan ring).
+
+========================
+G) KELUARAN
+========================
+- Tampilkan daftar file yang dibuat/diubah:
+  - src/styles/icon-guard.css
+  - src/components/ui/Button.tsx
+  - src/components/ui/IconButton.tsx
+  - (opsional) src/components/ui/pressable.tsx
+  - komponen halaman yang direfaktor (daftar lengkap)
+- Sertakan screenshot sebelum/sesudah pada halaman kuesioner.
+
+LAKSANAKAN sekarang: buat util CSS (icon-guard, icon-chip), komponen Button & IconButton (tanpa ubah palet warna), refactor semua tombol/icon, perbaiki wizard kuesioner, dan kirim ringkasan perubahan + bukti visual.

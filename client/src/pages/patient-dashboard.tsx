@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { Heart, Shield, Stethoscope, Activity, Bell, Pill, ClipboardList, MessageSquare, FileText, Calendar } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { SihatFab } from '@/components/SihatFab';
@@ -233,8 +233,10 @@ export default function PatientDashboard() {
                       </p>
                     </div>
                     <Button 
-                      size="sm"
-                      className="bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 min-h-[44px] font-medium shadow-sm hover:shadow-md transition-all duration-200"
+                      size="md"
+                      variant="solid"
+                      className="bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 font-medium"
+                      ariaLabel={`Tandai ${medication.name} sudah diminum`}
                       data-testid={`button-taken-${medication.id}`}
                     >
                       Sudah Minum
