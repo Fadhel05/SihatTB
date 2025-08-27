@@ -463,8 +463,17 @@ export default function Questionnaire() {
                 <Controller
                   name="livingCondition"
                   control={socialForm.control}
-                  render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
+                  render={({ field }) => {
+                    console.log('Living condition field value:', field.value);
+                    return (
+                    <RadioGroup 
+                      value={field.value || ""} 
+                      onValueChange={(value) => {
+                        console.log('Setting living condition to:', value);
+                        field.onChange(value);
+                      }} 
+                      className="mt-2 space-y-2"
+                    >
                       <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
                         <RadioGroupItem value="sendiri" id="sendiri" data-testid="radio-living-sendiri" className="cursor-pointer" />
                         <Label htmlFor="sendiri" className="cursor-pointer flex-1">Tinggal sendiri</Label>
@@ -482,7 +491,8 @@ export default function Questionnaire() {
                         <Label htmlFor="lainnya" className="cursor-pointer flex-1">Lainnya</Label>
                       </div>
                     </RadioGroup>
-                  )}
+                    );
+                  }}
                 />
               </div>
 
