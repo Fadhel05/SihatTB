@@ -22,63 +22,35 @@ const TOTAL_STEPS = 5;
 // Define validation schemas for each step
 const symptomsSchema = z.object({
   symptoms: z.array(z.string()).min(1, "Pilih minimal satu gejala"),
-  severityLevel: z.enum(["ringan", "sedang", "berat"], {
-    required_error: "Pilih tingkat keparahan",
-  }),
-  duration: z.enum(["kurang-1-minggu", "1-2-minggu", "lebih-2-minggu"], {
-    required_error: "Pilih durasi gejala",
-  }),
+  severityLevel: z.string().min(1, "Pilih tingkat keparahan").refine((val) => ["ringan", "sedang", "berat"].includes(val), "Pilih tingkat keparahan yang valid"),
+  duration: z.string().min(1, "Pilih durasi gejala").refine((val) => ["kurang-1-minggu", "1-2-minggu", "lebih-2-minggu"].includes(val), "Pilih durasi gejala yang valid"),
 });
 
 const historySchema = z.object({
-  previousTB: z.enum(["ya", "tidak"], {
-    required_error: "Pilih riwayat TB sebelumnya",
-  }),
-  familyHistory: z.enum(["ya", "tidak"], {
-    required_error: "Pilih riwayat TB keluarga",
-  }),
+  previousTB: z.string().min(1, "Pilih riwayat TB sebelumnya").refine((val) => ["ya", "tidak"].includes(val), "Pilih riwayat TB yang valid"),
+  familyHistory: z.string().min(1, "Pilih riwayat TB keluarga").refine((val) => ["ya", "tidak"].includes(val), "Pilih riwayat TB keluarga yang valid"),
   previousTreatment: z.string().optional(),
   allergies: z.string().optional(),
 });
 
 const socialSchema = z.object({
-  livingCondition: z.enum(["sendiri", "keluarga", "kos", "lainnya"], {
-    required_error: "Pilih kondisi tempat tinggal",
-  }),
-  ventilation: z.enum(["baik", "sedang", "buruk"], {
-    required_error: "Pilih kondisi ventilasi",
-  }),
-  smoking: z.enum(["tidak", "kadang", "rutin"], {
-    required_error: "Pilih kebiasaan merokok",
-  }),
-  workExposure: z.enum(["ya", "tidak"], {
-    required_error: "Pilih paparan di tempat kerja",
-  }),
+  livingCondition: z.string().min(1, "Pilih kondisi tempat tinggal").refine((val) => ["sendiri", "keluarga", "kos", "lainnya"].includes(val), "Pilih kondisi tempat tinggal yang valid"),
+  ventilation: z.string().min(1, "Pilih kondisi ventilasi").refine((val) => ["baik", "sedang", "buruk"].includes(val), "Pilih kondisi ventilasi yang valid"),
+  smoking: z.string().min(1, "Pilih kebiasaan merokok").refine((val) => ["tidak", "kadang", "rutin"].includes(val), "Pilih kebiasaan merokok yang valid"),
+  workExposure: z.string().min(1, "Pilih paparan di tempat kerja").refine((val) => ["ya", "tidak"].includes(val), "Pilih paparan di tempat kerja yang valid"),
 });
 
 const adherenceSchema = z.object({
-  medicationCompliance: z.enum(["selalu", "sering", "kadang", "jarang"], {
-    required_error: "Pilih tingkat kepatuhan",
-  }),
-  missedDoses: z.enum(["tidak-pernah", "1-2-kali", "3-5-kali", "lebih-5-kali"], {
-    required_error: "Pilih frekuensi lupa minum obat",
-  }),
+  medicationCompliance: z.string().min(1, "Pilih tingkat kepatuhan").refine((val) => ["selalu", "sering", "kadang", "jarang"].includes(val), "Pilih tingkat kepatuhan yang valid"),
+  missedDoses: z.string().min(1, "Pilih frekuensi lupa minum obat").refine((val) => ["tidak-pernah", "1-2-kali", "3-5-kali", "lebih-5-kali"].includes(val), "Pilih frekuensi lupa minum obat yang valid"),
   sideEffects: z.array(z.string()),
-  difficultyLevel: z.enum(["mudah", "sedang", "sulit"], {
-    required_error: "Pilih tingkat kesulitan minum obat",
-  }),
+  difficultyLevel: z.string().min(1, "Pilih tingkat kesulitan minum obat").refine((val) => ["mudah", "sedang", "sulit"].includes(val), "Pilih tingkat kesulitan yang valid"),
 });
 
 const mentalHealthSchema = z.object({
-  moodLevel: z.enum(["sangat-baik", "baik", "biasa", "buruk", "sangat-buruk"], {
-    required_error: "Pilih kondisi mood",
-  }),
-  anxietyLevel: z.enum(["tidak-ada", "ringan", "sedang", "tinggi"], {
-    required_error: "Pilih tingkat kecemasan",
-  }),
-  supportSystem: z.enum(["sangat-baik", "baik", "cukup", "kurang"], {
-    required_error: "Pilih tingkat dukungan",
-  }),
+  moodLevel: z.string().min(1, "Pilih kondisi mood").refine((val) => ["sangat-baik", "baik", "biasa", "buruk", "sangat-buruk"].includes(val), "Pilih kondisi mood yang valid"),
+  anxietyLevel: z.string().min(1, "Pilih tingkat kecemasan").refine((val) => ["tidak-ada", "ringan", "sedang", "tinggi"].includes(val), "Pilih tingkat kecemasan yang valid"),
+  supportSystem: z.string().min(1, "Pilih tingkat dukungan").refine((val) => ["sangat-baik", "baik", "cukup", "kurang"].includes(val), "Pilih tingkat dukungan yang valid"),
   additionalConcerns: z.string().optional(),
 });
 
@@ -112,17 +84,11 @@ const sideEffectOptions = [
 
 export default function Questionnaire() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(3); // Start at step 3 for testing
-  const [testValue, setTestValue] = useState('');
+  const [currentStep, setCurrentStep] = useState(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
-  console.log('Questionnaire component mounted, current step:', currentStep);
-  console.log('Test value:', testValue);
 
   const progress = (currentStep / TOTAL_STEPS) * 100;
-  
-  console.log('Progress calculated:', progress, 'Current step:', currentStep);
 
   // Forms for each step
   const symptomsForm = useForm({
@@ -153,9 +119,6 @@ export default function Questionnaire() {
       workExposure: "",
     },
   });
-  
-  console.log('Social form initialized:', socialForm);
-  console.log('Social form values:', socialForm.getValues());
 
   const adherenceForm = useForm({
     resolver: zodResolver(adherenceSchema),
@@ -335,20 +298,31 @@ export default function Questionnaire() {
                   name="severityLevel"
                   control={symptomsForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="ringan" id="ringan" data-testid="radio-severity-ringan" />
-                        <Label htmlFor="ringan" className="cursor-pointer">Ringan (tidak mengganggu aktivitas)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sedang" id="sedang" data-testid="radio-severity-sedang" />
-                        <Label htmlFor="sedang" className="cursor-pointer">Sedang (sedikit mengganggu aktivitas)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="berat" id="berat" data-testid="radio-severity-berat" />
-                        <Label htmlFor="berat" className="cursor-pointer">Berat (sangat mengganggu aktivitas)</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'ringan', label: 'Ringan (tidak mengganggu aktivitas)' },
+                        { value: 'sedang', label: 'Sedang (sedikit mengganggu aktivitas)' },
+                        { value: 'berat', label: 'Berat (sangat mengganggu aktivitas)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-severity-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -359,20 +333,31 @@ export default function Questionnaire() {
                   name="duration"
                   control={symptomsForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="kurang-1-minggu" id="kurang-1-minggu" data-testid="radio-duration-kurang-1-minggu" />
-                        <Label htmlFor="kurang-1-minggu" className="cursor-pointer">Kurang dari 1 minggu</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="1-2-minggu" id="1-2-minggu" data-testid="radio-duration-1-2-minggu" />
-                        <Label htmlFor="1-2-minggu" className="cursor-pointer">1-2 minggu</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="lebih-2-minggu" id="lebih-2-minggu" data-testid="radio-duration-lebih-2-minggu" />
-                        <Label htmlFor="lebih-2-minggu" className="cursor-pointer">Lebih dari 2 minggu</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'kurang-1-minggu', label: 'Kurang dari 1 minggu' },
+                        { value: '1-2-minggu', label: '1-2 minggu' },
+                        { value: 'lebih-2-minggu', label: 'Lebih dari 2 minggu' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-duration-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -393,16 +378,30 @@ export default function Questionnaire() {
                   name="previousTB"
                   control={historyForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="ya" id="prev-tb-ya" data-testid="radio-previous-tb-ya" />
-                        <Label htmlFor="prev-tb-ya" className="cursor-pointer">Ya</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak" id="prev-tb-tidak" data-testid="radio-previous-tb-tidak" />
-                        <Label htmlFor="prev-tb-tidak" className="cursor-pointer">Tidak</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'ya', label: 'Ya' },
+                        { value: 'tidak', label: 'Tidak' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-previous-tb-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -413,16 +412,30 @@ export default function Questionnaire() {
                   name="familyHistory"
                   control={historyForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="ya" id="family-tb-ya" data-testid="radio-family-tb-ya" />
-                        <Label htmlFor="family-tb-ya" className="cursor-pointer">Ya</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak" id="family-tb-tidak" data-testid="radio-family-tb-tidak" />
-                        <Label htmlFor="family-tb-tidak" className="cursor-pointer">Tidak</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'ya', label: 'Ya' },
+                        { value: 'tidak', label: 'Tidak' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-family-tb-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -467,36 +480,12 @@ export default function Questionnaire() {
             <p className="text-slate-600 mb-6">Informasi tentang lingkungan tempat tinggal:</p>
             
             <div className="space-y-6">
-              {/* Debug test button */}
-              <div className="p-4 bg-yellow-100 rounded-lg">
-                <p className="text-sm font-medium mb-2">Debug Test (Current: {testValue})</p>
-                <button 
-                  onClick={() => {
-                    console.log('Test button clicked!');
-                    setTestValue('button-clicked-' + Date.now());
-                  }}
-                  className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                >
-                  Test Click
-                </button>
-              </div>
-              
               <div>
                 <Label className="text-base font-medium">Kondisi tempat tinggal:</Label>
                 <Controller
                   name="livingCondition"
                   control={socialForm.control}
-                  render={({ field }) => {
-                    const handleRadioChange = (value: string) => {
-                      console.log('Radio clicked:', value);
-                      console.log('Current field value:', field.value);
-                      field.onChange(value);
-                      console.log('After onChange:', value);
-                    };
-                    
-                    console.log('Render - current value:', field.value);
-                    
-                    return (
+                  render={({ field }) => (
                     <div className="mt-2 space-y-2">
                       {[
                         { value: 'sendiri', label: 'Tinggal sendiri' },
@@ -507,7 +496,7 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => handleRadioChange(option.value)}
+                          onClick={() => field.onChange(option.value)}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                             field.value === option.value 
@@ -522,8 +511,7 @@ export default function Questionnaire() {
                         </div>
                       ))}
                     </div>
-                    );
-                  }}
+                  )}
                 />
               </div>
 
@@ -533,20 +521,31 @@ export default function Questionnaire() {
                   name="ventilation"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="baik" id="vent-baik" data-testid="radio-ventilation-baik" className="cursor-pointer" />
-                        <Label htmlFor="vent-baik" className="cursor-pointer flex-1">Baik (banyak jendela, sirkulasi udara lancar)</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="sedang" id="vent-sedang" data-testid="radio-ventilation-sedang" className="cursor-pointer" />
-                        <Label htmlFor="vent-sedang" className="cursor-pointer flex-1">Sedang (ada jendela tapi terbatas)</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="buruk" id="vent-buruk" data-testid="radio-ventilation-buruk" className="cursor-pointer" />
-                        <Label htmlFor="vent-buruk" className="cursor-pointer flex-1">Buruk (sedikit atau tidak ada jendela)</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'baik', label: 'Baik (banyak jendela, sirkulasi udara lancar)' },
+                        { value: 'sedang', label: 'Sedang (ada jendela tapi terbatas)' },
+                        { value: 'buruk', label: 'Buruk (sedikit atau tidak ada jendela)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-ventilation-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -557,20 +556,31 @@ export default function Questionnaire() {
                   name="smoking"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="tidak" id="smoke-tidak" data-testid="radio-smoking-tidak" className="cursor-pointer" />
-                        <Label htmlFor="smoke-tidak" className="cursor-pointer flex-1">Tidak merokok</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="kadang" id="smoke-kadang" data-testid="radio-smoking-kadang" className="cursor-pointer" />
-                        <Label htmlFor="smoke-kadang" className="cursor-pointer flex-1">Kadang-kadang</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="rutin" id="smoke-rutin" data-testid="radio-smoking-rutin" className="cursor-pointer" />
-                        <Label htmlFor="smoke-rutin" className="cursor-pointer flex-1">Rutin setiap hari</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'tidak', label: 'Tidak merokok' },
+                        { value: 'kadang', label: 'Kadang-kadang' },
+                        { value: 'rutin', label: 'Rutin setiap hari' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-smoking-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -581,16 +591,30 @@ export default function Questionnaire() {
                   name="workExposure"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="ya" id="work-ya" data-testid="radio-work-exposure-ya" className="cursor-pointer" />
-                        <Label htmlFor="work-ya" className="cursor-pointer flex-1">Ya</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="tidak" id="work-tidak" data-testid="radio-work-exposure-tidak" className="cursor-pointer" />
-                        <Label htmlFor="work-tidak" className="cursor-pointer flex-1">Tidak</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'ya', label: 'Ya' },
+                        { value: 'tidak', label: 'Tidak' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-work-exposure-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -611,24 +635,32 @@ export default function Questionnaire() {
                   name="medicationCompliance"
                   control={adherenceForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="selalu" id="comp-selalu" data-testid="radio-compliance-selalu" />
-                        <Label htmlFor="comp-selalu" className="cursor-pointer">Selalu tepat waktu</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sering" id="comp-sering" data-testid="radio-compliance-sering" />
-                        <Label htmlFor="comp-sering" className="cursor-pointer">Sering (kadang terlambat 1-2 jam)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="kadang" id="comp-kadang" data-testid="radio-compliance-kadang" />
-                        <Label htmlFor="comp-kadang" className="cursor-pointer">Kadang-kadang (sering lupa)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="jarang" id="comp-jarang" data-testid="radio-compliance-jarang" />
-                        <Label htmlFor="comp-jarang" className="cursor-pointer">Jarang sesuai jadwal</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'selalu', label: 'Selalu tepat waktu' },
+                        { value: 'sering', label: 'Sering (kadang terlambat 1-2 jam)' },
+                        { value: 'kadang', label: 'Kadang-kadang (sering lupa)' },
+                        { value: 'jarang', label: 'Jarang sesuai jadwal' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-compliance-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -639,24 +671,32 @@ export default function Questionnaire() {
                   name="missedDoses"
                   control={adherenceForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak-pernah" id="miss-tidak" data-testid="radio-missed-doses-tidak-pernah" />
-                        <Label htmlFor="miss-tidak" className="cursor-pointer">Tidak pernah</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="1-2-kali" id="miss-1-2" data-testid="radio-missed-doses-1-2-kali" />
-                        <Label htmlFor="miss-1-2" className="cursor-pointer">1-2 kali</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="3-5-kali" id="miss-3-5" data-testid="radio-missed-doses-3-5-kali" />
-                        <Label htmlFor="miss-3-5" className="cursor-pointer">3-5 kali</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="lebih-5-kali" id="miss-lebih-5" data-testid="radio-missed-doses-lebih-5-kali" />
-                        <Label htmlFor="miss-lebih-5" className="cursor-pointer">Lebih dari 5 kali</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'tidak-pernah', label: 'Tidak pernah' },
+                        { value: '1-2-kali', label: '1-2 kali' },
+                        { value: '3-5-kali', label: '3-5 kali' },
+                        { value: 'lebih-5-kali', label: 'Lebih dari 5 kali' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-missed-doses-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -696,20 +736,31 @@ export default function Questionnaire() {
                   name="difficultyLevel"
                   control={adherenceForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="mudah" id="diff-mudah" data-testid="radio-difficulty-mudah" />
-                        <Label htmlFor="diff-mudah" className="cursor-pointer">Mudah (tidak ada masalah)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sedang" id="diff-sedang" data-testid="radio-difficulty-sedang" />
-                        <Label htmlFor="diff-sedang" className="cursor-pointer">Sedang (ada sedikit kendala)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sulit" id="diff-sulit" data-testid="radio-difficulty-sulit" />
-                        <Label htmlFor="diff-sulit" className="cursor-pointer">Sulit (banyak kendala)</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'mudah', label: 'Mudah (tidak ada masalah)' },
+                        { value: 'sedang', label: 'Sedang (ada sedikit kendala)' },
+                        { value: 'sulit', label: 'Sulit (banyak kendala)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-difficulty-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -730,28 +781,33 @@ export default function Questionnaire() {
                   name="moodLevel"
                   control={mentalHealthForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sangat-baik" id="mood-sangat-baik" data-testid="radio-mood-sangat-baik" />
-                        <Label htmlFor="mood-sangat-baik" className="cursor-pointer">Sangat baik (selalu ceria dan optimis)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="baik" id="mood-baik" data-testid="radio-mood-baik" />
-                        <Label htmlFor="mood-baik" className="cursor-pointer">Baik (umumnya positive)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="biasa" id="mood-biasa" data-testid="radio-mood-biasa" />
-                        <Label htmlFor="mood-biasa" className="cursor-pointer">Biasa saja (naik turun)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="buruk" id="mood-buruk" data-testid="radio-mood-buruk" />
-                        <Label htmlFor="mood-buruk" className="cursor-pointer">Buruk (sering sedih atau tertekan)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sangat-buruk" id="mood-sangat-buruk" data-testid="radio-mood-sangat-buruk" />
-                        <Label htmlFor="mood-sangat-buruk" className="cursor-pointer">Sangat buruk (hampir selalu sedih)</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'sangat-baik', label: 'Sangat baik (selalu ceria dan optimis)' },
+                        { value: 'baik', label: 'Baik (umumnya positive)' },
+                        { value: 'biasa', label: 'Biasa saja (naik turun)' },
+                        { value: 'buruk', label: 'Buruk (sering sedih atau tertekan)' },
+                        { value: 'sangat-buruk', label: 'Sangat buruk (hampir selalu sedih)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-mood-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -762,24 +818,32 @@ export default function Questionnaire() {
                   name="anxietyLevel"
                   control={mentalHealthForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak-ada" id="anxiety-tidak" data-testid="radio-anxiety-tidak-ada" />
-                        <Label htmlFor="anxiety-tidak" className="cursor-pointer">Tidak ada kecemasan</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="ringan" id="anxiety-ringan" data-testid="radio-anxiety-ringan" />
-                        <Label htmlFor="anxiety-ringan" className="cursor-pointer">Ringan (kadang khawatir)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sedang" id="anxiety-sedang" data-testid="radio-anxiety-sedang" />
-                        <Label htmlFor="anxiety-sedang" className="cursor-pointer">Sedang (sering khawatir)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tinggi" id="anxiety-tinggi" data-testid="radio-anxiety-tinggi" />
-                        <Label htmlFor="anxiety-tinggi" className="cursor-pointer">Tinggi (sangat khawatir dan cemas)</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'tidak-ada', label: 'Tidak ada kecemasan' },
+                        { value: 'ringan', label: 'Ringan (kadang khawatir)' },
+                        { value: 'sedang', label: 'Sedang (sering khawatir)' },
+                        { value: 'tinggi', label: 'Tinggi (sangat khawatir dan cemas)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-anxiety-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
@@ -790,24 +854,32 @@ export default function Questionnaire() {
                   name="supportSystem"
                   control={mentalHealthForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sangat-baik" id="support-sangat-baik" data-testid="radio-support-sangat-baik" />
-                        <Label htmlFor="support-sangat-baik" className="cursor-pointer">Sangat baik (selalu ada dukungan)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="baik" id="support-baik" data-testid="radio-support-baik" />
-                        <Label htmlFor="support-baik" className="cursor-pointer">Baik (umumnya supportif)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="cukup" id="support-cukup" data-testid="radio-support-cukup" />
-                        <Label htmlFor="support-cukup" className="cursor-pointer">Cukup (kadang ada dukungan)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="kurang" id="support-kurang" data-testid="radio-support-kurang" />
-                        <Label htmlFor="support-kurang" className="cursor-pointer">Kurang (sedikit atau tidak ada dukungan)</Label>
-                      </label>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'sangat-baik', label: 'Sangat baik (selalu ada dukungan)' },
+                        { value: 'baik', label: 'Baik (umumnya supportif)' },
+                        { value: 'cukup', label: 'Cukup (kadang ada dukungan)' },
+                        { value: 'kurang', label: 'Kurang (sedikit atau tidak ada dukungan)' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => field.onChange(option.value)}
+                          data-testid={`radio-support-${option.value}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 />
               </div>
