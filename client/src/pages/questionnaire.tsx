@@ -464,23 +464,23 @@ export default function Questionnaire() {
                   name="livingCondition"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sendiri" id="sendiri" data-testid="radio-living-sendiri" />
-                        <Label htmlFor="sendiri" className="cursor-pointer">Tinggal sendiri</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="keluarga" id="keluarga" data-testid="radio-living-keluarga" />
-                        <Label htmlFor="keluarga" className="cursor-pointer">Tinggal dengan keluarga</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="kos" id="kos" data-testid="radio-living-kos" />
-                        <Label htmlFor="kos" className="cursor-pointer">Tinggal di kos/kontrakan</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="lainnya" id="lainnya" data-testid="radio-living-lainnya" />
-                        <Label htmlFor="lainnya" className="cursor-pointer">Lainnya</Label>
-                      </label>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="sendiri" id="sendiri" data-testid="radio-living-sendiri" className="cursor-pointer" />
+                        <Label htmlFor="sendiri" className="cursor-pointer flex-1">Tinggal sendiri</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="keluarga" id="keluarga" data-testid="radio-living-keluarga" className="cursor-pointer" />
+                        <Label htmlFor="keluarga" className="cursor-pointer flex-1">Tinggal dengan keluarga</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="kos" id="kos" data-testid="radio-living-kos" className="cursor-pointer" />
+                        <Label htmlFor="kos" className="cursor-pointer flex-1">Tinggal di kos/kontrakan</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="lainnya" id="lainnya" data-testid="radio-living-lainnya" className="cursor-pointer" />
+                        <Label htmlFor="lainnya" className="cursor-pointer flex-1">Lainnya</Label>
+                      </div>
                     </RadioGroup>
                   )}
                 />
@@ -492,19 +492,19 @@ export default function Questionnaire() {
                   name="ventilation"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="baik" id="vent-baik" data-testid="radio-ventilation-baik" />
-                        <Label htmlFor="vent-baik" className="cursor-pointer">Baik (banyak jendela, sirkulasi udara lancar)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="sedang" id="vent-sedang" data-testid="radio-ventilation-sedang" />
-                        <Label htmlFor="vent-sedang" className="cursor-pointer">Sedang (ada jendela tapi terbatas)</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="buruk" id="vent-buruk" data-testid="radio-ventilation-buruk" />
-                        <Label htmlFor="vent-buruk" className="cursor-pointer">Buruk (sedikit atau tidak ada jendela)</Label>
-                      </label>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="baik" id="vent-baik" data-testid="radio-ventilation-baik" className="cursor-pointer" />
+                        <Label htmlFor="vent-baik" className="cursor-pointer flex-1">Baik (banyak jendela, sirkulasi udara lancar)</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="sedang" id="vent-sedang" data-testid="radio-ventilation-sedang" className="cursor-pointer" />
+                        <Label htmlFor="vent-sedang" className="cursor-pointer flex-1">Sedang (ada jendela tapi terbatas)</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="buruk" id="vent-buruk" data-testid="radio-ventilation-buruk" className="cursor-pointer" />
+                        <Label htmlFor="vent-buruk" className="cursor-pointer flex-1">Buruk (sedikit atau tidak ada jendela)</Label>
+                      </div>
                     </RadioGroup>
                   )}
                 />
@@ -516,19 +516,19 @@ export default function Questionnaire() {
                   name="smoking"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak" id="smoke-tidak" data-testid="radio-smoking-tidak" />
-                        <Label htmlFor="smoke-tidak" className="cursor-pointer">Tidak merokok</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="kadang" id="smoke-kadang" data-testid="radio-smoking-kadang" />
-                        <Label htmlFor="smoke-kadang" className="cursor-pointer">Kadang-kadang</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="rutin" id="smoke-rutin" data-testid="radio-smoking-rutin" />
-                        <Label htmlFor="smoke-rutin" className="cursor-pointer">Rutin setiap hari</Label>
-                      </label>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="tidak" id="smoke-tidak" data-testid="radio-smoking-tidak" className="cursor-pointer" />
+                        <Label htmlFor="smoke-tidak" className="cursor-pointer flex-1">Tidak merokok</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="kadang" id="smoke-kadang" data-testid="radio-smoking-kadang" className="cursor-pointer" />
+                        <Label htmlFor="smoke-kadang" className="cursor-pointer flex-1">Kadang-kadang</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="rutin" id="smoke-rutin" data-testid="radio-smoking-rutin" className="cursor-pointer" />
+                        <Label htmlFor="smoke-rutin" className="cursor-pointer flex-1">Rutin setiap hari</Label>
+                      </div>
                     </RadioGroup>
                   )}
                 />
@@ -540,15 +540,15 @@ export default function Questionnaire() {
                   name="workExposure"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="ya" id="work-ya" data-testid="radio-work-exposure-ya" />
-                        <Label htmlFor="work-ya" className="cursor-pointer">Ya</Label>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                        <RadioGroupItem value="tidak" id="work-tidak" data-testid="radio-work-exposure-tidak" />
-                        <Label htmlFor="work-tidak" className="cursor-pointer">Tidak</Label>
-                      </label>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2 space-y-2">
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="ya" id="work-ya" data-testid="radio-work-exposure-ya" className="cursor-pointer" />
+                        <Label htmlFor="work-ya" className="cursor-pointer flex-1">Ya</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                        <RadioGroupItem value="tidak" id="work-tidak" data-testid="radio-work-exposure-tidak" className="cursor-pointer" />
+                        <Label htmlFor="work-tidak" className="cursor-pointer flex-1">Tidak</Label>
+                      </div>
                     </RadioGroup>
                   )}
                 />
