@@ -1,0 +1,136 @@
+TUJUAN
+Audit total modul Kuesioner (semua halaman/step). Perbaiki kasus yang dilaporkan:
+- Halaman 3 tidak bisa diklik (option/ikon tidak merespons).
+- Pastikan semua option (radio/checkbox/icon button) bisa dipilih di iOS/Android/web dengan tap.
+- Tanpa mengubah warna brand; fokus pada fungsi, aksesibilitas, dan hit-area.
+
+HASIL / DoD
+- Semua option dapat dipilih dengan sekali tap (jari) dan klik (mouse).
+- Tidak ada overlay/gradasi sticky footer menutup area klik.
+- Radio/checkbox mengikuti pola aksesibel (input asli + label) agar iOS Safari menerima tap.
+- State tersimpan ke form dengan benar per langkah; tombol “Lanjut” aktif saat valid.
+- Keyboard & screen reader oke (role, aria-checked).
+- Tes interaksi sederhana menegaskan ini berjalan.
+
+========================
+A) REPRO & AUDIT DOM
+========================
+1) Buka halaman Kuesioner → ke Step 3 (yang dilaporkan).
+2) Periksa kemungkinan penyebab umum:
+   - Ada elemen overlay/sticky gradient di sisi bawah yang menutup kartu option (z-index lebih tinggi).
+   - Container memiliki `pointer-events: none`/`auto` yang salah.
+   - Option dibangun pakai <div> dengan handler custom (tanpa <input> asli), sehingga iOS tidak menangkap tap dengan baik.
+   - Parent menangkap `onMouseDown/onTouchStart` dan `preventDefault()` sehingga child tidak menerima klik.
+   - Ada `disabled` pada parent atau style `opacity` yang mematikan pointer events.
+
+3) Laporkan temuan (file/komponen mana yang menutup input) lalu lanjutkan FIX berikut.
+
+========================
+B) PERBAIKI PATTERN RADIO/CHECKBOX (AKSESIBEL)
+========================
+Ganti komponen option menjadi pola aksesibel berbasis <input> + <label>, BUKAN <div> custom saja.
+
+1) Buat komponen terpadu `src/components/forms/OptionTile.tsx`:
+   - Mendukung `type="radio" | "checkbox"`, `name`, `value`, `checked`, `onChange`.
+   - Render:
+     <div className="relative">
+       <input
+         id={id}
+         type={type}
+         name={name}
+         value={value}
+         checked={checked}
+         onChange={onChange}
+         className="sr-only peer"
+       />
+       <label htmlFor={id} className="
+         block rounded-xl border border-black/10 bg-white px-3 py-3
+         transition-[box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)]
+         peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-black/20
+         peer-active:scale-[0.98] select-none
+       ">
+         <span className="inline-flex items-center gap-3">
+           <span className="icon-chip"><Icon className="icon-guard" /></span>
+           <span className="text-slate-800">{label}</span>
+         </span>
+       </label>
+     </div>
+   - Tambahkan kelas util `.icon-chip` dan `.icon-guard` (lihat bagian D) agar ikon tetap terlihat tanpa mengubah warna.
+
+2) Terapkan OptionTile di semua step kuesioner:
+   - Untuk radio group → bungkus dengan role `radiogroup` dan gunakan array OptionTile.
+   - Untuk checkbox multi-select → gunakan OptionTile `type="checkbox"`.
+
+3) Pastikan setiap OptionTile memiliki `id` unik (gabungan nama + nilai).
+
+========================
+C) INTEGRASI DENGAN FORM
+========================
+1) Jika memakai react-hook-form:
+   - Gunakan `Controller` untuk tiap bidang; onChange harus memutakhirkan form state.
+   - Validasi per langkah (Zod) → contoh: minimal 1 gejala dipilih, severity & durasi wajib.
+   - Setelah perubahan, tombol “Lanjut” aktif (disable saat `isSubmitting`).
+
+2) State antar-step:
+   - Simpan hasil step ke context/parent agar saat kembali ke step sebelumnya nilai bertahan.
+
+========================
+D) PERBAIKI OVERLAY/STICKY FOOTER
+========================
+1) Cek komponen sticky footer “Lanjut/Kembali” yang ada di bawah:
+   - Bungkus tombol di container: 
+     <div className="sticky bottom-0 z-30 bg-gradient-to-t from-white to-white/70 backdrop-blur
+                     pb-[calc(env(safe-area-inset-bottom,0)+8px)] pt-2">
+       <div className="pointer-events-auto flex gap-2 justify-end px-3">
+         <Button ...>Kembali</Button>
+         <Button ...>Lanjut</Button>
+       </div>
+     </div>
+   - Pastikan **overlay gradient** di atas konten memakai `pointer-events: none` dan HANYA wrapper tombol yang `pointer-events: auto`.
+     Jika ada elemen overlay lain menutup daftar, set `pointer-events: none` dan turunkan z-index.
+
+2) Pastikan container daftar option tidak berada di bawah elemen absolute yang tak terlihat.
+
+========================
+E) IKON & HIT AREA (TANPA UBAH WARNA)
+========================
+1) Tambahkan util CSS (jika belum): `src/styles/icon-guard.css`
+   .icon-guard { filter: drop-shadow(0 0 0.5px rgba(0,0,0,.40)) drop-shadow(0 0 1px rgba(0,0,0,.25)); }
+   .icon-chip { border-radius:9999px; padding:.375rem; box-shadow:0 0 0 1px rgba(0,0,0,.08) inset, 0 1px 2px rgba(0,0,0,.06); background-color:rgba(0,0,0,.04); }
+   .icon-chip--pressed { box-shadow:0 0 0 1px rgba(0,0,0,.12) inset; }
+   @media (prefers-reduced-motion: reduce) {
+     .btn-press,.icon-press { transition:none !important; transform:none !important; }
+   }
+   - Impor file ini di entry CSS global.
+
+2) Semua ikon di OptionTile gunakan `<Icon className="icon-guard" />`.
+3) Pastikan tap target tiap option ≥ 44px (sudah via `py-3` + padding icon).
+
+========================
+F) PENANGANAN EVENT MOBILE
+========================
+1) Jangan memanggil `e.preventDefault()` di parent `onMouseDown/onTouchStart` kecuali sangat perlu.
+2) Gunakan event standar dari input (`onChange`) untuk update state; TIDAK perlu `onClick` di label.
+3) Jika ada drag-scroll custom yang mengganggu tap, batasi hanya pada gesture tertentu (jangan di daftar option).
+
+========================
+G) TES INTERAKSI
+========================
+1) Tambahkan uji React Testing Library sederhana:
+   - Render Step 3 → klik/tekan (fireEvent.click) pada satu OptionTile → expect `onChange` terpanggil dan `checked=true`.
+   - Isi severity & durasi → tombol “Lanjut” menjadi enabled.
+2) Tambahkan “tes manual” di README:
+   - iPhone Safari & PWA standalone: semua option responsif pada tap; Next aktif.
+
+========================
+H) KELUARAN
+========================
+- Daftar file yang diubah/dibuat:
+  * src/components/forms/OptionTile.tsx
+  * src/styles/icon-guard.css (diimpor ke global)
+  * halaman kuesioner Step 1–5: ganti implementasi option ke OptionTile
+  * perbaikan sticky footer (pointer-events/z-index)
+  * tes: src/features/questionnaire/__tests__/step3.interaction.test.tsx
+- Ringkasan penyebab (overlay / event / pola non-input) + bukti before/after (gif/screenshot).
+
+LAKSANAKAN sekarang: audit DOM, terapkan OptionTile berbasis input+label, perbaiki overlay sticky footer, rapikan event handler, tambahkan tes, lalu kirim ringkasan perubahan dan konfirmasi bahwa Step 3 sudah responsif di iPhone.
