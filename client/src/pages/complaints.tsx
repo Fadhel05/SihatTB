@@ -15,16 +15,17 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-import { Complaint, insertComplaintSchema } from '@shared/schema';
+import { Complaint } from '@shared/schema';
+import { z } from 'zod';
 
 type ComplaintForm = {
   title: string;
   description: string;
 };
 
-const complaintSchema = insertComplaintSchema.pick({
-  title: true,
-  description: true,
+const complaintSchema = z.object({
+  title: z.string().min(3, "Judul minimal 3 karakter").max(120, "Judul maksimal 120 karakter"),
+  description: z.string().min(10, "Deskripsi minimal 10 karakter").max(4000, "Deskripsi maksimal 4000 karakter"),
 });
 
 export default function Complaints() {
@@ -46,7 +47,24 @@ export default function Complaints() {
 
   const createComplaintMutation = useMutation({
     mutationFn: async (data: ComplaintForm) => {
-      return await apiRequest('POST', '/api/patient/complaints', data);
+      const response = await fetch('/api/complaints', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.warn('Complaints submission failed:', {
+          status: response.status,
+          body: errorData
+        });
+        throw new Error(errorData.message || `Error ${response.status}`);
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       toast({
@@ -58,9 +76,23 @@ export default function Complaints() {
       form.reset();
     },
     onError: (error: any) => {
+      let errorMessage = 'Gagal mengirim keluhan';
+      
+      if (error.message) {
+        if (error.message.includes('Data keluhan tidak valid')) {
+          errorMessage = 'Data keluhan tidak valid. Periksa judul (3-120 karakter) dan deskripsi (10-4000 karakter).';
+        } else if (error.message.includes('Unauthorized')) {
+          errorMessage = 'Sesi Anda telah berakhir. Silakan login ulang.';
+        } else if (error.message.includes('server')) {
+          errorMessage = 'Server bermasalah. Coba lagi beberapa saat.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
         title: 'Error',
-        description: error.message || 'Gagal mengirim keluhan',
+        description: errorMessage,
         variant: 'destructive',
       });
     },

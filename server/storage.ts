@@ -53,7 +53,9 @@ export interface IStorage {
   // Complaint operations
   getComplaintsByPatientId(patientId: string): Promise<Complaint[]>;
   getComplaintsByDoctorId(doctorId: string): Promise<Complaint[]>;
+  getComplaintsByUserId(userId: string): Promise<Complaint[]>;
   createComplaint(complaint: InsertComplaint): Promise<Complaint>;
+  createComplaintForUser(complaint: { patient_user_id: string; title: string; description: string; status: "pending" | "triaged" | "resolved" }): Promise<Complaint>;
   updateComplaint(id: string, complaint: Partial<Complaint>): Promise<Complaint>;
   
   // Lab Result operations
@@ -268,6 +270,12 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
   }
 
+  async getComplaintsByUserId(userId: string): Promise<Complaint[]> {
+    return Array.from(this.complaints.values())
+      .filter(c => c.patient_user_id === userId)
+      .sort((a, b) => (b.created_at?.getTime() || 0) - (a.created_at?.getTime() || 0));
+  }
+
   async createComplaint(insertComplaint: InsertComplaint): Promise<Complaint> {
     const id = randomUUID();
     const complaint: Complaint = {
@@ -282,6 +290,22 @@ export class MemStorage implements IStorage {
     };
     this.complaints.set(id, complaint);
     return complaint;
+  }
+
+  async createComplaintForUser(complaint: { patient_user_id: string; title: string; description: string; status: "pending" | "triaged" | "resolved" }): Promise<Complaint> {
+    const id = randomUUID();
+    const newComplaint: Complaint = {
+      ...complaint,
+      id,
+      doctor_user_id: null,
+      doctor_response: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+    } as Complaint;
+    this.complaints.set(id, newComplaint);
+    return newComplaint;
   }
 
   async updateComplaint(id: string, complaintUpdate: Partial<Complaint>): Promise<Complaint> {

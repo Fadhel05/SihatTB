@@ -111,9 +111,11 @@ export const questionnaire_responses = pgTable("questionnaire_responses", {
 
 export const complaints = pgTable("complaints", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  patient_id: uuid("patient_id").references(() => patients.id).notNull(),
-  text: text("text").notNull(),
-  status: text("status").$type<"new" | "reviewed" | "resolved">().default("new"),
+  patient_user_id: uuid("patient_user_id").references(() => profiles.id).notNull(),
+  doctor_user_id: uuid("doctor_user_id").references(() => profiles.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  status: text("status").$type<"pending" | "triaged" | "resolved">().default("pending"),
   doctor_response: text("doctor_response"),
   reviewed_by: uuid("reviewed_by").references(() => profiles.id),
   reviewed_at: timestamp("reviewed_at"),

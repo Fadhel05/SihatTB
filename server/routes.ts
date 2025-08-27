@@ -1,4 +1,7 @@
 import type { Express } from "express";
+import complaintsRouter from "./routes/complaints";
+import devRouter from "./routes/dev";
+import { logger } from "./lib/logger";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
@@ -6,6 +9,12 @@ import { insertProfileSchema, insertPatientSchema, insertComplaintSchema, insert
 import * as jwt from 'jsonwebtoken';
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Middleware to add storage to request
+  app.use((req: any, res: any, next: any) => {
+    req.storage = storage;
+    next();
+  });
+
   // Development mock authentication middleware
   const requireAuth = async (req: any, res: any, next: any) => {
     try {
@@ -67,22 +76,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Development routes (only in dev mode)
+  if (process.env.NODE_ENV === 'development') {
+    app.use("/api/dev", devRouter);
+  }
+
+  // Use new complaints router
+  app.use("/api/complaints", requireAuth, complaintsRouter);
+  
+  // Legacy patient complaints endpoint for backward compatibility
   app.get("/api/patient/complaints", requireAuth, async (req: any, res) => {
     try {
-      const patient = await storage.getPatientByUserId(req.user.id);
-      if (!patient) {
-        return res.status(404).json({ message: "Patient not found" });
-      }
-      
-      const complaints = await storage.getComplaintsByPatientId(patient.id);
+      const complaints = await storage.getComplaintsByUserId(req.user.id);
       res.json(complaints);
     } catch (error) {
+      logger.error({ error, path: "/api/patient/complaints" }, "Legacy complaints fetch failed");
       res.status(500).json({ message: "Server error" });
     }
   });
 
   app.post("/api/patient/complaints", requireAuth, async (req: any, res) => {
     try {
+      logger.warn({ path: "/api/patient/complaints POST" }, "Using legacy endpoint, recommend /api/complaints");
+      
       const validation = insertComplaintSchema.safeParse(req.body);
       if (!validation.success) {
         return res.status(400).json({ message: "Invalid request data" });
@@ -100,6 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json(complaint);
     } catch (error) {
+      logger.error({ error, path: "/api/patient/complaints POST" }, "Legacy complaints creation failed");
       res.status(500).json({ message: "Server error" });
     }
   });

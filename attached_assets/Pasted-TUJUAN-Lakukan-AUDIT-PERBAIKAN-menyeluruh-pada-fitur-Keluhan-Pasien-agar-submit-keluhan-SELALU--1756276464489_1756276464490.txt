@@ -1,0 +1,208 @@
+TUJUAN
+Lakukan AUDIT & PERBAIKAN menyeluruh pada fitur “Keluhan Pasien” agar submit keluhan SELALU berhasil tersimpan di Supabase dengan validasi yang jelas, RLS aman, UI/UX mulus, log mudah ditelusuri, dan ada tes otomatis.
+
+GAMBARAN MASALAH
+Di produksi muncul toast: `Error 400: {"message":"Invalid request data"}` saat menekan “Kirim Keluhan”. Audit seluruh jalur:
+client form → fetch → express route → validator → query supabase → RLS.
+
+HASIL / ACCEPTANCE CRITERIA (DoD)
+- Pasien dapat mengirim keluhan (judul + deskripsi) → status awal `pending` → tersimpan di tabel `complaints`.
+- Keluhan langsung tampil di daftar pasien (dan di dashboard dokter yang menangani bila ada).
+- Validasi sisi-klien & sisi-server konsisten; error ditampilkan manusiawi (bukan JSON mentah).
+- 400/401/403/500 memiliki pesan yang jelas, dicatat di log server (pino) dan konsol klien.
+- RLS Supabase: pasien hanya bisa INSERT/SELECT/UPDATE keluhannya sendiri; dokter hanya dapat melihat pasien yang diasuh; admin bisa semua.
+- Tersedia tes endpoint (curl) + unit tests kecil + script seed contoh 1 keluhan.
+- README bagian “Keluhan” berisi cara debug cepat.
+
+========================
+A) SCHEMA & RLS SUPABASE
+========================
+1) Tambahkan/cek skema tabel (jalankan via SQL Editor Supabase; buat migrasi di repo: server/db/migrations/complaints.sql):
+   CREATE TABLE IF NOT EXISTS public.complaints (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     patient_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+     doctor_user_id uuid REFERENCES auth.users(id),
+     title text NOT NULL CHECK (char_length(title) BETWEEN 3 AND 120),
+     description text NOT NULL CHECK (char_length(description) BETWEEN 10 AND 4000),
+     status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','triaged','resolved')),
+     created_at timestamptz NOT NULL DEFAULT now(),
+     updated_at timestamptz NOT NULL DEFAULT now()
+   );
+
+   CREATE INDEX IF NOT EXISTS idx_complaints_patient ON public.complaints (patient_user_id);
+   CREATE INDEX IF NOT EXISTS idx_complaints_doctor ON public.complaints (doctor_user_id);
+
+   CREATE OR REPLACE FUNCTION public.set_updated_at()
+   RETURNS trigger AS $$
+   BEGIN NEW.updated_at = now(); RETURN NEW; END; $$ LANGUAGE plpgsql;
+
+   DROP TRIGGER IF EXISTS trg_complaints_updated ON public.complaints;
+   CREATE TRIGGER trg_complaints_updated BEFORE UPDATE ON public.complaints
+   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+2) Aktifkan RLS:
+   ALTER TABLE public.complaints ENABLE ROW LEVEL SECURITY;
+
+3) Kebijakan RLS minimal (server/db/policies/complaints.sql):
+   -- Pasien boleh insert keluhannya sendiri
+   CREATE POLICY complaints_insert_self
+   ON public.complaints FOR INSERT
+   TO authenticated
+   WITH CHECK (auth.uid() = patient_user_id);
+
+   -- Pasien boleh melihat keluhannya
+   CREATE POLICY complaints_select_self
+   ON public.complaints FOR SELECT
+   TO authenticated
+   USING (auth.uid() = patient_user_id OR auth.uid() = doctor_user_id);
+
+   -- Pasien boleh update keluhannya selama status pending (misal edit judul/deskripsi)
+   CREATE POLICY complaints_update_self_pending
+   ON public.complaints FOR UPDATE
+   TO authenticated
+   USING (auth.uid() = patient_user_id AND status = 'pending')
+   WITH CHECK (auth.uid() = patient_user_id AND status = 'pending');
+
+   -- Dokter boleh melihat keluhan pasien yang diasuh
+   -- (Jika ada relasi assignment dokter-pasien, tambahkan USING sesuai join; sementara gunakan doctor_user_id)
+   -- Sudah tercakup oleh auth.uid() = doctor_user_id di policy select_self.
+
+Jalankan migrasi/policy ini dan commit.
+
+========================
+B) BACKEND: ROUTE, VALIDATOR, LOGGING
+========================
+1) Tambahkan validator Zod: server/validation/complaints.ts
+   import { z } from "zod";
+   export const ComplaintCreateSchema = z.object({
+     title: z.string().min(3).max(120),
+     description: z.string().min(10).max(4000),
+   });
+
+2) Tambah logger pino sederhana: server/lib/logger.ts
+   import pino from "pino";
+   export const logger = pino({ level: process.env.LOG_LEVEL || "info" });
+
+3) Route Express: server/routes/complaints.ts
+   import { Router } from "express";
+   import { ComplaintCreateSchema } from "../validation/complaints";
+   import { supabaseAdmin } from "../supabase"; // atau gunakan supabase client dengan JWT user dari header jika sudah ada middleware
+   import { logger } from "../lib/logger";
+
+   const r = Router();
+
+   // helper: ambil user id dari JWT (sesuai middleware auth yang sudah ada)
+   function getUserId(req) {
+     // jika pakai supabase-auth-helpers, ambil dari req.user; jika tidak, ambil dari header x-user-id yang di-set middleware
+     return req.user?.id || req.auth?.user?.id;
+   }
+
+   r.post("/", async (req, res) => {
+     try {
+       // 1) Content-Type harus application/json
+       if ((req.headers["content-type"] || "").indexOf("application/json") === -1) {
+         return res.status(400).json({ message: "Content-Type must be application/json" });
+       }
+
+       // 2) Validasi payload
+       const parsed = ComplaintCreateSchema.safeParse(req.body);
+       if (!parsed.success) {
+         logger.warn({ path:"/api/complaints", zod:parsed.error.flatten() }, "invalid request data");
+         return res.status(400).json({ message: "Data keluhan tidak valid", details: parsed.error.flatten() });
+       }
+
+       const userId = getUserId(req);
+       if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+       // 3) Insert ke Supabase (client user scoped agar RLS berlaku)
+       const { data, error } = await req.sb // gunakan supabase client scoped ke user (disediakan middleware)
+         .from("complaints")
+         .insert({
+           patient_user_id: userId,
+           title: parsed.data.title.trim(),
+           description: parsed.data.description.trim(),
+           status: "pending",
+         })
+         .select("*")
+         .single();
+
+       if (error) {
+         logger.error({ error, body:req.body, userId }, "supabase insert complaints failed");
+         return res.status(400).json({ message: "Gagal menyimpan keluhan", supabase: error.message });
+       }
+
+       return res.status(201).json({ message:"Keluhan tersimpan", complaint: data });
+     } catch (e) {
+       logger.error({ err:e }, "unhandled /api/complaints");
+       return res.status(500).json({ message: "Kesalahan server" });
+     }
+   });
+
+   export default r;
+
+4) Daftarkan route di server/index.ts:
+   app.use("/api/complaints", complaintsRouter);
+
+5) Tambahkan endpoint uji cepat (dev only) untuk echo payload: server/routes/dev.ts
+   r.post("/echo", (req,res)=> res.json({headers:req.headers, body:req.body}));
+
+========================
+C) FRONTEND: FORM, FETCH, UI/UX
+========================
+1) Validasi klien (Zod + react-hook-form atau validate sederhana). Minimal:
+   - Judul wajib 3–120 karakter.
+   - Deskripsi 10–4000 karakter.
+   - Disable tombol saat submit; tampilkan spinner; cegah double click.
+
+2) Pastikan fetch:
+   fetch("/api/complaints", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({ title, description })
+   })
+
+   - JANGAN kirim field yang tidak diminta (patient_user_id akan diisi server dari JWT).
+   - Tampilkan pesan sukses: “Keluhan terkirim. Dokter akan meninjau.”
+   - Bersihkan form & tutup modal setelah 500ms.
+
+3) Tampilkan error human-friendly:
+   - 400 dari server → tampilkan details zod kalau ada (mis. “Judul minimal 3 karakter”).
+   - 401 → minta login ulang.
+   - 403 → “Anda tidak berhak mengirim keluhan ini”.
+   - 500 → “Server bermasalah. Coba lagi beberapa saat.”
+
+4) Daftar keluhan:
+   - Revalidate list setelah sukses insert (refetch).
+   - Skeleton loader agar tidak “loncat”.
+
+========================
+D) TESTING & DIAGNOSTIK
+========================
+1) Tambahkan script npm untuk tes curl di README:
+   curl -i -X POST https://<host>/api/complaints \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer <JWT_USER>" \
+     -d '{"title":"Kencing berwarna merah","description":"…"}'
+
+2) Unit kecil untuk validator:
+   server/validation/__tests__/complaints.test.ts (uji judul <3, deskripsi <10, payload valid).
+
+3) Tambahkan log ringkas di client saat gagal (console.warn dengan response.status & body).
+
+========================
+E) KEBERSIHAN & MIGRASI DATA
+========================
+- Buat seed minimal (server/seed.ts): 1 user pasien dummy + 1 complaint dummy (pakai service_role hanya saat seed lokal).
+- Pastikan tidak ada kolom warisan (mis. complaints.title/description null) yang bikin CHECK gagal.
+- Perbaiki fetch lama yang mengirim field tak dikenal (mis. `patientId`, `created_by`) — hapus.
+
+========================
+F) DOKUMENTASI
+========================
+Update README:
+- Alur data submit keluhan (diagram singkat).
+- Cara debug cepat (dev/echo + curl).
+- Tabel & RLS ringkas.
+- Kemungkinan error umum & solusinya.
+
+SELESAIKAN sekarang: buat/migrasikan schema + RLS, pasang route & validator, perbaiki form fetch, tambah log & pesan error ramah, tulis README, dan kirimkan ringkasan file yang diubah + screenshot keberhasilan submit.
