@@ -464,33 +464,41 @@ export default function Questionnaire() {
                   name="livingCondition"
                   control={socialForm.control}
                   render={({ field }) => {
-                    console.log('Living condition field value:', field.value);
+                    const handleRadioChange = (value: string) => {
+                      console.log('Radio clicked:', value);
+                      console.log('Current field value:', field.value);
+                      field.onChange(value);
+                      console.log('After onChange:', value);
+                    };
+                    
+                    console.log('Render - current value:', field.value);
+                    
                     return (
-                    <RadioGroup 
-                      value={field.value || ""} 
-                      onValueChange={(value) => {
-                        console.log('Setting living condition to:', value);
-                        field.onChange(value);
-                      }} 
-                      className="mt-2 space-y-2"
-                    >
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="sendiri" id="sendiri" data-testid="radio-living-sendiri" className="cursor-pointer" />
-                        <Label htmlFor="sendiri" className="cursor-pointer flex-1">Tinggal sendiri</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="keluarga" id="keluarga" data-testid="radio-living-keluarga" className="cursor-pointer" />
-                        <Label htmlFor="keluarga" className="cursor-pointer flex-1">Tinggal dengan keluarga</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="kos" id="kos" data-testid="radio-living-kos" className="cursor-pointer" />
-                        <Label htmlFor="kos" className="cursor-pointer flex-1">Tinggal di kos/kontrakan</Label>
-                      </div>
-                      <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value="lainnya" id="lainnya" data-testid="radio-living-lainnya" className="cursor-pointer" />
-                        <Label htmlFor="lainnya" className="cursor-pointer flex-1">Lainnya</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="mt-2 space-y-2">
+                      {[
+                        { value: 'sendiri', label: 'Tinggal sendiri' },
+                        { value: 'keluarga', label: 'Tinggal dengan keluarga' },
+                        { value: 'kos', label: 'Tinggal di kos/kontrakan' },
+                        { value: 'lainnya', label: 'Lainnya' }
+                      ].map((option) => (
+                        <div 
+                          key={option.value}
+                          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          onClick={() => handleRadioChange(option.value)}
+                        >
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                            field.value === option.value 
+                              ? 'border-sihat-blue bg-sihat-blue' 
+                              : 'border-gray-300'
+                          }`}>
+                            {field.value === option.value && (
+                              <div className="w-2 h-2 rounded-full bg-white"></div>
+                            )}
+                          </div>
+                          <span className="cursor-pointer flex-1">{option.label}</span>
+                        </div>
+                      ))}
+                    </div>
                     );
                   }}
                 />
