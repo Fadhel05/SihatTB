@@ -287,27 +287,34 @@ export default function Questionnaire() {
                   key={symptom.id}
                   name="symptoms"
                   control={symptomsForm.control}
-                  render={({ field }) => (
-                    <label className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors">
-                      <Checkbox 
-                        checked={(field.value as string[] || []).includes(symptom.id)}
-                        onCheckedChange={(checked) => {
-                          const currentSymptoms = field.value as string[] || [];
-                          const updatedSymptoms = checked
-                            ? [...currentSymptoms, symptom.id]
-                            : currentSymptoms.filter((id: string) => id !== symptom.id);
-                          field.onChange(updatedSymptoms);
-                        }}
-                        data-testid={`checkbox-symptom-${symptom.id}`}
-                      />
-                      <div className="flex items-center gap-3">
-                        <span className="icon-chip">
-                          <symptom.icon className={`w-5 h-5 icon-guard ${symptom.color}`} />
-                        </span>
-                        <span className="text-slate-700">{symptom.label}</span>
-                      </div>
-                    </label>
-                  )}
+                  render={({ field }) => {
+                    const isChecked = (field.value as string[] || []).includes(symptom.id);
+                    const handleToggle = () => {
+                      const currentSymptoms = field.value as string[] || [];
+                      const updatedSymptoms = isChecked
+                        ? currentSymptoms.filter((id: string) => id !== symptom.id)
+                        : [...currentSymptoms, symptom.id];
+                      field.onChange(updatedSymptoms);
+                    };
+                    
+                    return (
+                      <label 
+                        className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors"
+                      >
+                        <Checkbox 
+                          checked={isChecked}
+                          onCheckedChange={handleToggle}
+                          data-testid={`checkbox-symptom-${symptom.id}`}
+                        />
+                        <div className="flex items-center gap-3 pointer-events-none">
+                          <span className="icon-chip">
+                            <symptom.icon className={`w-5 h-5 icon-guard ${symptom.color}`} />
+                          </span>
+                          <span className="text-slate-700">{symptom.label}</span>
+                        </div>
+                      </label>
+                    );
+                  }}
                 />
               ))}
             </div>
