@@ -84,7 +84,7 @@ const sideEffectOptions = [
 
 export default function Questionnaire() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(3); // Start at problematic step
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -111,33 +111,36 @@ export default function Questionnaire() {
   });
 
   const socialForm = useForm({
-    resolver: zodResolver(socialSchema),
+    // resolver: zodResolver(socialSchema), // Temporarily disabled for testing
     defaultValues: {
       livingCondition: "",
       ventilation: "",
       smoking: "",
       workExposure: "",
     },
+    mode: 'onChange'
   });
 
   const adherenceForm = useForm({
-    resolver: zodResolver(adherenceSchema),
+    // resolver: zodResolver(adherenceSchema), // Temporarily disabled for testing
     defaultValues: {
       medicationCompliance: "",
       missedDoses: "",
       sideEffects: [],
       difficultyLevel: "",
     },
+    mode: 'onChange'
   });
 
   const mentalHealthForm = useForm({
-    resolver: zodResolver(mentalHealthSchema),
+    // resolver: zodResolver(mentalHealthSchema), // Temporarily disabled for testing
     defaultValues: {
       moodLevel: "",
       anxietyLevel: "",
       supportSystem: "",
       additionalConcerns: "",
     },
+    mode: 'onChange'
   });
 
   // Get current form based on step
@@ -496,7 +499,14 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Living condition clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                            console.log('After onChange:', option.value);
+                          }}
+                          data-testid={`radio-living-condition-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                             field.value === option.value 
