@@ -26,6 +26,17 @@ const profileSchema = z.object({
 
 type ProfileForm = z.infer<typeof profileSchema>;
 
+// Function to get display name based on email
+const getDisplayNameFromEmail = (email: string): string => {
+  const emailToNameMap: Record<string, string> = {
+    'nabilaalyazhd@gmail.com': 'Nabila Alya Zahida',
+    'febriliantoyogiek@gmail.com': 'Yogiek Febrilianto',
+    'dyanatairdinaanthea@gmail.com': 'Dyanata Irdina Anthea',
+  };
+  
+  return emailToNameMap[email] || email.split('@')[0]; // fallback to username part of email
+};
+
 export default function Profile() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
@@ -128,7 +139,7 @@ export default function Profile() {
             <div className="w-20 h-20 bg-gradient-to-br from-sihat-blue to-sihat-teal rounded-full flex items-center justify-center mx-auto mb-4">
               <User className="w-10 h-10 text-white" />
             </div>
-            <CardTitle className="text-xl">{patient.full_name}</CardTitle>
+            <CardTitle className="text-xl">{user?.email ? getDisplayNameFromEmail(user.email) : patient.full_name}</CardTitle>
             <p className="text-slate-500">{user?.email}</p>
           </CardHeader>
         </Card>
