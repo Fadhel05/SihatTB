@@ -8,10 +8,11 @@ import { BackButton } from '@/components/back-button';
 import { SihatFab } from '@/components/SihatFab';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
-import { OptionTile, OptionGroup } from '@/components/forms/OptionTile';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
@@ -277,116 +278,81 @@ export default function Questionnaire() {
             <h2 className="text-xl font-semibold text-slate-800 mb-4">Gejala yang Dialami</h2>
             <p className="text-slate-600 mb-6">Pilih gejala yang Anda rasakan dalam 2 minggu terakhir:</p>
             
-            <Controller
-              name="symptoms"
-              control={symptomsForm.control}
-              render={({ field }) => (
-                <OptionGroup role="group" aria-labelledby="symptoms-label" className="mb-6">
-                  {symptoms.map((symptom) => (
-                    <OptionTile
-                      key={symptom.id}
-                      id={`symptom-${symptom.id}`}
-                      type="checkbox"
-                      name="symptoms"
-                      value={symptom.id}
-                      checked={field.value?.includes(symptom.id) || false}
-                      onChange={(value, checked) => {
-                        const updatedSymptoms = checked
-                          ? [...(field.value || []), value]
-                          : (field.value || []).filter((id: string) => id !== value);
-                        field.onChange(updatedSymptoms);
-                      }}
-                      label={symptom.label}
-                      icon={symptom.icon}
-                      iconColor={symptom.color}
-                      data-testid={`checkbox-symptom-${symptom.id}`}
-                    />
-                  ))}
-                </OptionGroup>
-              )}
-            />
+            <div className="space-y-4 mb-6">
+              {symptoms.map((symptom) => (
+                <Controller
+                  key={symptom.id}
+                  name="symptoms"
+                  control={symptomsForm.control}
+                  render={({ field }) => (
+                    <label className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors">
+                      <Checkbox 
+                        checked={field.value?.includes(symptom.id) || false}
+                        onCheckedChange={(checked) => {
+                          const updatedSymptoms = checked
+                            ? [...(field.value || []), symptom.id]
+                            : (field.value || []).filter((id: string) => id !== symptom.id);
+                          field.onChange(updatedSymptoms);
+                        }}
+                        data-testid={`checkbox-symptom-${symptom.id}`}
+                      />
+                      <div className="flex items-center gap-3">
+                        <span className="icon-chip">
+                          <symptom.icon className={`w-5 h-5 icon-guard ${symptom.color}`} />
+                        </span>
+                        <span className="text-slate-700">{symptom.label}</span>
+                      </div>
+                    </label>
+                  )}
+                />
+              ))}
+            </div>
 
             <div className="space-y-4">
               <div>
-                <Label id="severity-label" className="text-base font-medium">Tingkat keparahan gejala:</Label>
+                <Label className="text-base font-medium">Tingkat keparahan gejala:</Label>
                 <Controller
                   name="severityLevel"
                   control={symptomsForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="severity-label" className="mt-3">
-                      <OptionTile
-                        id="severity-ringan"
-                        type="radio"
-                        name="severityLevel"
-                        value="ringan"
-                        checked={field.value === "ringan"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Ringan (tidak mengganggu aktivitas)"
-                        data-testid="radio-severity-ringan"
-                      />
-                      <OptionTile
-                        id="severity-sedang"
-                        type="radio"
-                        name="severityLevel"
-                        value="sedang"
-                        checked={field.value === "sedang"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Sedang (sedikit mengganggu aktivitas)"
-                        data-testid="radio-severity-sedang"
-                      />
-                      <OptionTile
-                        id="severity-berat"
-                        type="radio"
-                        name="severityLevel"
-                        value="berat"
-                        checked={field.value === "berat"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Berat (sangat mengganggu aktivitas)"
-                        data-testid="radio-severity-berat"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="ringan" id="ringan" />
+                        <Label htmlFor="ringan">Ringan (tidak mengganggu aktivitas)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="sedang" id="sedang" />
+                        <Label htmlFor="sedang">Sedang (sedikit mengganggu aktivitas)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="berat" id="berat" />
+                        <Label htmlFor="berat">Berat (sangat mengganggu aktivitas)</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
 
               <div>
-                <Label id="duration-label" className="text-base font-medium">Durasi gejala:</Label>
+                <Label className="text-base font-medium">Durasi gejala:</Label>
                 <Controller
                   name="duration"
                   control={symptomsForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="duration-label" className="mt-3">
-                      <OptionTile
-                        id="duration-kurang-1-minggu"
-                        type="radio"
-                        name="duration"
-                        value="kurang-1-minggu"
-                        checked={field.value === "kurang-1-minggu"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Kurang dari 1 minggu"
-                        data-testid="radio-duration-kurang-1-minggu"
-                      />
-                      <OptionTile
-                        id="duration-1-2-minggu"
-                        type="radio"
-                        name="duration"
-                        value="1-2-minggu"
-                        checked={field.value === "1-2-minggu"}
-                        onChange={(value) => field.onChange(value)}
-                        label="1-2 minggu"
-                        data-testid="radio-duration-1-2-minggu"
-                      />
-                      <OptionTile
-                        id="duration-lebih-2-minggu"
-                        type="radio"
-                        name="duration"
-                        value="lebih-2-minggu"
-                        checked={field.value === "lebih-2-minggu"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Lebih dari 2 minggu"
-                        data-testid="radio-duration-lebih-2-minggu"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="kurang-1-minggu" id="kurang-1-minggu" />
+                        <Label htmlFor="kurang-1-minggu">Kurang dari 1 minggu</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="1-2-minggu" id="1-2-minggu" />
+                        <Label htmlFor="1-2-minggu">1-2 minggu</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="lebih-2-minggu" id="lebih-2-minggu" />
+                        <Label htmlFor="lebih-2-minggu">Lebih dari 2 minggu</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
@@ -402,65 +368,41 @@ export default function Questionnaire() {
             
             <div className="space-y-6">
               <div>
-                <Label id="prev-tb-label" className="text-base font-medium">Apakah Anda pernah menderita TB sebelumnya?</Label>
+                <Label className="text-base font-medium">Apakah Anda pernah menderita TB sebelumnya?</Label>
                 <Controller
                   name="previousTB"
                   control={historyForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="prev-tb-label" className="mt-3">
-                      <OptionTile
-                        id="prev-tb-ya"
-                        type="radio"
-                        name="previousTB"
-                        value="ya"
-                        checked={field.value === "ya"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Ya"
-                        data-testid="radio-prev-tb-ya"
-                      />
-                      <OptionTile
-                        id="prev-tb-tidak"
-                        type="radio"
-                        name="previousTB"
-                        value="tidak"
-                        checked={field.value === "tidak"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tidak"
-                        data-testid="radio-prev-tb-tidak"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="ya" id="prev-tb-ya" />
+                        <Label htmlFor="prev-tb-ya">Ya</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="tidak" id="prev-tb-tidak" />
+                        <Label htmlFor="prev-tb-tidak">Tidak</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
 
               <div>
-                <Label id="family-tb-label" className="text-base font-medium">Apakah ada keluarga yang pernah menderita TB?</Label>
+                <Label className="text-base font-medium">Apakah ada keluarga yang pernah menderita TB?</Label>
                 <Controller
                   name="familyHistory"
                   control={historyForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="family-tb-label" className="mt-3">
-                      <OptionTile
-                        id="family-tb-ya"
-                        type="radio"
-                        name="familyHistory"
-                        value="ya"
-                        checked={field.value === "ya"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Ya"
-                        data-testid="radio-family-tb-ya"
-                      />
-                      <OptionTile
-                        id="family-tb-tidak"
-                        type="radio"
-                        name="familyHistory"
-                        value="tidak"
-                        checked={field.value === "tidak"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tidak"
-                        data-testid="radio-family-tb-tidak"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="ya" id="family-tb-ya" />
+                        <Label htmlFor="family-tb-ya">Ya</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="tidak" id="family-tb-tidak" />
+                        <Label htmlFor="family-tb-tidak">Tidak</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
@@ -506,169 +448,97 @@ export default function Questionnaire() {
             
             <div className="space-y-6">
               <div>
-                <Label id="living-label" className="text-base font-medium">Kondisi tempat tinggal:</Label>
+                <Label className="text-base font-medium">Kondisi tempat tinggal:</Label>
                 <Controller
                   name="livingCondition"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="living-label" className="mt-3">
-                      <OptionTile
-                        id="living-sendiri"
-                        type="radio"
-                        name="livingCondition"
-                        value="sendiri"
-                        checked={field.value === "sendiri"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tinggal sendiri"
-                        data-testid="radio-living-sendiri"
-                      />
-                      <OptionTile
-                        id="living-keluarga"
-                        type="radio"
-                        name="livingCondition"
-                        value="keluarga"
-                        checked={field.value === "keluarga"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tinggal dengan keluarga"
-                        data-testid="radio-living-keluarga"
-                      />
-                      <OptionTile
-                        id="living-kos"
-                        type="radio"
-                        name="livingCondition"
-                        value="kos"
-                        checked={field.value === "kos"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tinggal di kos/kontrakan"
-                        data-testid="radio-living-kos"
-                      />
-                      <OptionTile
-                        id="living-lainnya"
-                        type="radio"
-                        name="livingCondition"
-                        value="lainnya"
-                        checked={field.value === "lainnya"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Lainnya"
-                        data-testid="radio-living-lainnya"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="sendiri" id="sendiri" />
+                        <Label htmlFor="sendiri">Tinggal sendiri</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="keluarga" id="keluarga" />
+                        <Label htmlFor="keluarga">Tinggal dengan keluarga</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="kos" id="kos" />
+                        <Label htmlFor="kos">Tinggal di kos/kontrakan</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="lainnya" id="lainnya" />
+                        <Label htmlFor="lainnya">Lainnya</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
 
               <div>
-                <Label id="ventilation-label" className="text-base font-medium">Kondisi ventilasi rumah:</Label>
+                <Label className="text-base font-medium">Kondisi ventilasi rumah:</Label>
                 <Controller
                   name="ventilation"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="ventilation-label" className="mt-3">
-                      <OptionTile
-                        id="vent-baik"
-                        type="radio"
-                        name="ventilation"
-                        value="baik"
-                        checked={field.value === "baik"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Baik (banyak jendela, sirkulasi udara lancar)"
-                        data-testid="radio-vent-baik"
-                      />
-                      <OptionTile
-                        id="vent-sedang"
-                        type="radio"
-                        name="ventilation"
-                        value="sedang"
-                        checked={field.value === "sedang"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Sedang (ada jendela tapi terbatas)"
-                        data-testid="radio-vent-sedang"
-                      />
-                      <OptionTile
-                        id="vent-buruk"
-                        type="radio"
-                        name="ventilation"
-                        value="buruk"
-                        checked={field.value === "buruk"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Buruk (sedikit atau tidak ada jendela)"
-                        data-testid="radio-vent-buruk"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="baik" id="vent-baik" />
+                        <Label htmlFor="vent-baik">Baik (banyak jendela, sirkulasi udara lancar)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="sedang" id="vent-sedang" />
+                        <Label htmlFor="vent-sedang">Sedang (ada jendela tapi terbatas)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="buruk" id="vent-buruk" />
+                        <Label htmlFor="vent-buruk">Buruk (sedikit atau tidak ada jendela)</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
 
               <div>
-                <Label id="smoking-label" className="text-base font-medium">Kebiasaan merokok:</Label>
+                <Label className="text-base font-medium">Kebiasaan merokok:</Label>
                 <Controller
                   name="smoking"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="smoking-label" className="mt-3">
-                      <OptionTile
-                        id="smoke-tidak"
-                        type="radio"
-                        name="smoking"
-                        value="tidak"
-                        checked={field.value === "tidak"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tidak merokok"
-                        data-testid="radio-smoke-tidak"
-                      />
-                      <OptionTile
-                        id="smoke-kadang"
-                        type="radio"
-                        name="smoking"
-                        value="kadang"
-                        checked={field.value === "kadang"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Kadang-kadang"
-                        data-testid="radio-smoke-kadang"
-                      />
-                      <OptionTile
-                        id="smoke-rutin"
-                        type="radio"
-                        name="smoking"
-                        value="rutin"
-                        checked={field.value === "rutin"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Rutin setiap hari"
-                        data-testid="radio-smoke-rutin"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="tidak" id="smoke-tidak" />
+                        <Label htmlFor="smoke-tidak">Tidak merokok</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="kadang" id="smoke-kadang" />
+                        <Label htmlFor="smoke-kadang">Kadang-kadang</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="rutin" id="smoke-rutin" />
+                        <Label htmlFor="smoke-rutin">Rutin setiap hari</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
 
               <div>
-                <Label id="work-exposure-label" className="text-base font-medium">Apakah pekerjaan Anda berisiko terpapar debu/asap?</Label>
+                <Label className="text-base font-medium">Apakah pekerjaan Anda berisiko terpapar debu/asap?</Label>
                 <Controller
                   name="workExposure"
                   control={socialForm.control}
                   render={({ field }) => (
-                    <OptionGroup role="radiogroup" aria-labelledby="work-exposure-label" className="mt-3">
-                      <OptionTile
-                        id="work-ya"
-                        type="radio"
-                        name="workExposure"
-                        value="ya"
-                        checked={field.value === "ya"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Ya"
-                        data-testid="radio-work-ya"
-                      />
-                      <OptionTile
-                        id="work-tidak"
-                        type="radio"
-                        name="workExposure"
-                        value="tidak"
-                        checked={field.value === "tidak"}
-                        onChange={(value) => field.onChange(value)}
-                        label="Tidak"
-                        data-testid="radio-work-tidak"
-                      />
-                    </OptionGroup>
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="mt-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="ya" id="work-ya" />
+                        <Label htmlFor="work-ya">Ya</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="tidak" id="work-tidak" />
+                        <Label htmlFor="work-tidak">Tidak</Label>
+                      </div>
+                    </RadioGroup>
                   )}
                 />
               </div>
@@ -935,13 +805,9 @@ export default function Questionnaire() {
           <CardContent className="p-6">
             {renderStepContent()}
 
-            {/* Sticky footer untuk tombol navigasi - PERBAIKAN POINTER EVENTS */}
-            <div className="sticky bottom-0 pointer-events-none z-30 -mx-6 -mb-6">
-              {/* Gradient overlay tanpa pointer events */}
-              <div className="absolute inset-0 bg-gradient-to-t from-white to-white/70 backdrop-blur pointer-events-none" />
-              
-              {/* Container tombol dengan pointer events aktif */}
-              <div className="relative pointer-events-auto flex justify-between mt-8 px-6 pb-[calc(env(safe-area-inset-bottom,0)+8px)] pt-2">
+            {/* Sticky footer untuk tombol navigasi */}
+            <div className="sticky bottom-0 bg-gradient-to-t from-white to-white/70 backdrop-blur pb-[calc(env(safe-area-inset-bottom,0)+8px)] pt-2 z-30 -mx-6 -mb-6 px-6 pb-6">
+              <div className="flex justify-between mt-8">
                 {currentStep > 1 && (
                   <Button 
                     variant="outline"
