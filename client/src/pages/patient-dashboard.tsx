@@ -234,7 +234,7 @@ export default function PatientDashboard() {
                     </div>
                     <Button 
                       size="sm"
-                      className="bg-green-100 text-green-700 hover:bg-green-200 min-h-[44px]"
+                      className="bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 min-h-[44px] font-medium shadow-sm hover:shadow-md transition-all duration-200"
                       data-testid={`button-taken-${medication.id}`}
                     >
                       Sudah Minum

@@ -70,8 +70,8 @@ export default function DoctorPatients() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <Link href="/doctor">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <ArrowLeft className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 transition-all duration-200">
+                <ArrowLeft className="h-5 w-5 text-white" />
               </Button>
             </Link>
             <div>
@@ -80,8 +80,8 @@ export default function DoctorPatients() {
             </div>
           </div>
           
-          <Button className="bg-white text-sihat-blue hover:bg-gray-50">
-            <Plus className="h-4 w-4 mr-2" />
+          <Button className="bg-white text-sihat-blue hover:bg-gray-50 hover:text-sihat-dark-blue min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200">
+            <Plus className="h-4 w-4 mr-2 text-sihat-blue" />
             Tambah Pasien
           </Button>
         </div>

@@ -808,6 +808,7 @@ export default function Questionnaire() {
                 <Button 
                   variant="outline"
                   onClick={prevStep}
+                  className="border-sihat-blue text-sihat-blue hover:bg-sihat-blue hover:text-white min-h-[44px] transition-all duration-200 shadow-sm hover:shadow-md"
                   data-testid="button-previous"
                 >
                   Sebelumnya
@@ -819,14 +820,17 @@ export default function Questionnaire() {
               <Button 
                 onClick={nextStep}
                 disabled={submitMutation.isPending}
-                className="bg-sihat-blue hover:bg-sihat-dark-blue min-h-[44px]"
+                className="bg-sihat-blue hover:bg-sihat-dark-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="button-next"
               >
                 {submitMutation.isPending ? (
-                  "Mengirim..."
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                    Mengirim...
+                  </>
                 ) : currentStep === TOTAL_STEPS ? (
                   <>
-                    <CheckCircle className="w-4 h-4 mr-2" />
+                    <CheckCircle className="w-4 h-4 mr-2 text-white" />
                     Kirim Kuesioner
                   </>
                 ) : (

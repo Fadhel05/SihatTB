@@ -110,11 +110,18 @@ export default function Login() {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-gradient-to-r from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue min-h-[44px]"
+                  className="w-full bg-gradient-to-r from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={form.formState.isSubmitting}
                   data-testid="button-login"
                 >
-                  {form.formState.isSubmitting ? 'Memproses...' : 'Masuk'}
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                      Memproses...
+                    </>
+                  ) : (
+                    'Masuk'
+                  )}
                 </Button>
               </form>
             </Form>

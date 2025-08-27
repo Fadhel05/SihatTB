@@ -128,7 +128,7 @@ export default function EducationDetail() {
         {/* Back Button */}
         <div className="mt-6 text-center">
           <Link href="/patient/education">
-            <Button className="bg-white text-sihat-blue hover:bg-gray-50">
+            <Button className="bg-white text-sihat-blue hover:bg-gray-50 hover:text-sihat-dark-blue min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 px-6">
               Kembali ke Daftar Artikel
             </Button>
           </Link>
