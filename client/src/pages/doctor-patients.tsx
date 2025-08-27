@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -80,8 +80,11 @@ export default function DoctorPatients() {
             </div>
           </div>
           
-          <Button className="bg-white text-sihat-blue hover:bg-gray-50 hover:text-sihat-dark-blue min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200">
-            <Plus className="h-4 w-4 mr-2 text-sihat-blue" />
+          <Button 
+            variant="secondary" 
+            className="bg-white text-primary-700 border-white"
+            leftIcon={<Plus className="h-4 w-4" />}
+          >
             Tambah Pasien
           </Button>
         </div>

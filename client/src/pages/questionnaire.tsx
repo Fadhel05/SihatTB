@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { Thermometer, Wind, Droplet, Moon, AlertTriangle, CheckCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { SihatFab } from '@/components/SihatFab';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
+import { RadioCard } from '@/components/ui/RadioCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -285,22 +286,21 @@ export default function Questionnaire() {
                   name="symptoms"
                   control={symptomsForm.control}
                   render={({ field }) => (
-                    <label className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors">
-                      <Checkbox 
-                        checked={field.value?.includes(symptom.id) || false}
-                        onCheckedChange={(checked) => {
-                          const updatedSymptoms = checked
-                            ? [...(field.value || []), symptom.id]
-                            : (field.value || []).filter((id: string) => id !== symptom.id);
-                          field.onChange(updatedSymptoms);
-                        }}
-                        data-testid={`checkbox-symptom-${symptom.id}`}
-                      />
-                      <div className="flex items-center space-x-3">
-                        <symptom.icon className={`w-5 h-5 ${symptom.color}`} />
-                        <span className="text-slate-700">{symptom.label}</span>
-                      </div>
-                    </label>
+                    <RadioCard
+                      selected={field.value?.includes(symptom.id) || false}
+                      icon={<symptom.icon className="w-5 h-5" />}
+                      title={symptom.label}
+                      value={symptom.id}
+                      onClick={() => {
+                        const currentSymptoms = field.value || [];
+                        if (currentSymptoms.includes(symptom.id)) {
+                          field.onChange(currentSymptoms.filter((s: string) => s !== symptom.id));
+                        } else {
+                          field.onChange([...currentSymptoms, symptom.id]);
+                        }
+                      }}
+                      data-testid={`symptom-${symptom.id}`}
+                    />
                   )}
                 />
               ))}
@@ -803,40 +803,32 @@ export default function Questionnaire() {
           <CardContent className="p-6">
             {renderStepContent()}
 
-            <div className="flex justify-between mt-8">
-              {currentStep > 1 && (
-                <Button 
-                  variant="outline"
-                  onClick={prevStep}
-                  className="border-sihat-blue text-sihat-blue hover:bg-sihat-blue hover:text-white min-h-[44px] transition-all duration-200 shadow-sm hover:shadow-md"
-                  data-testid="button-previous"
-                >
-                  Sebelumnya
-                </Button>
-              )}
-              {currentStep === 1 && (
-                <div></div>
-              )}
-              <Button 
-                onClick={nextStep}
-                disabled={submitMutation.isPending}
-                className="bg-sihat-blue hover:bg-sihat-dark-blue text-white min-h-[44px] shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                data-testid="button-next"
-              >
-                {submitMutation.isPending ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                    Mengirim...
-                  </>
-                ) : currentStep === TOTAL_STEPS ? (
-                  <>
-                    <CheckCircle className="w-4 h-4 mr-2 text-white" />
-                    Kirim Kuesioner
-                  </>
-                ) : (
-                  "Lanjut"
+            {/* Sticky bottom navigation */}
+            <div className="sticky bottom-0 bg-gradient-to-t from-white to-white/60 backdrop-blur pb-[calc(env(safe-area-inset-bottom,0px)+8px)] pt-4 mt-8 -mx-6 px-6">
+              <div className="flex justify-between">
+                {currentStep > 1 && (
+                  <Button 
+                    variant="secondary"
+                    onClick={prevStep}
+                    data-testid="button-previous"
+                  >
+                    Sebelumnya
+                  </Button>
                 )}
-              </Button>
+                {currentStep === 1 && (
+                  <div></div>
+                )}
+                <Button 
+                  onClick={nextStep}
+                  loading={submitMutation.isPending}
+                  disabled={submitMutation.isPending}
+                  variant="primary"
+                  rightIcon={currentStep === TOTAL_STEPS ? <CheckCircle className="w-4 h-4" /> : undefined}
+                  data-testid="button-next"
+                >
+                  {currentStep === TOTAL_STEPS ? "Kirim Kuesioner" : "Lanjut"}
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
