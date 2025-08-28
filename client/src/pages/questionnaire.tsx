@@ -84,7 +84,7 @@ const sideEffectOptions = [
 
 export default function Questionnaire() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(3); // Start at problematic step
+  const [currentStep, setCurrentStep] = useState(4); // Start at step 4 for testing
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -540,7 +540,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Ventilation clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-ventilation-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -575,7 +580,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Smoking clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-smoking-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -609,7 +619,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Work exposure clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-work-exposure-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -655,7 +670,13 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Compliance clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                            console.log('After onChange:', option.value);
+                          }}
                           data-testid={`radio-compliance-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -691,7 +712,13 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Missed doses clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                            console.log('After onChange:', option.value);
+                          }}
                           data-testid={`radio-missed-doses-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -755,7 +782,13 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Difficulty clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                            console.log('After onChange:', option.value);
+                          }}
                           data-testid={`radio-difficulty-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -802,7 +835,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Mood clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-mood-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -838,7 +876,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Anxiety clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-anxiety-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -874,7 +917,12 @@ export default function Questionnaire() {
                         <div 
                           key={option.value}
                           className="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                          onClick={() => field.onChange(option.value)}
+                          onClick={(e) => {
+                            console.log('Support clicked:', option.value, 'Current:', field.value);
+                            e.preventDefault();
+                            e.stopPropagation();
+                            field.onChange(option.value);
+                          }}
                           data-testid={`radio-support-${option.value}`}
                         >
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
