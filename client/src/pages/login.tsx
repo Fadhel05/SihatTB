@@ -63,6 +63,23 @@ export default function Login() {
           <p className="text-slate-600">Manajemen Perawatan Tuberkulosis</p>
         </div>
 
+        {/* Demo Account Information Bar */}
+        <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-200 rounded-lg shadow-sm">
+          <h3 className="text-sm font-semibold text-blue-800 mb-2">Masuklah dengan Akun Demo:</h3>
+          <div className="space-y-2 text-xs">
+            <div className="bg-white p-2 rounded border-l-4 border-blue-400">
+              <p className="font-medium text-blue-700">Login as Doctor</p>
+              <p className="text-slate-600">Email: dr.sihat@hospital.com</p>
+              <p className="text-slate-600">Password: doctor123</p>
+            </div>
+            <div className="bg-white p-2 rounded border-l-4 border-teal-400">
+              <p className="font-medium text-teal-700">Login as Patient</p>
+              <p className="text-slate-600">Email: nabilaalyazhd@gmail.com</p>
+              <p className="text-slate-600">Password: 12345678</p>
+            </div>
+          </div>
+        </div>
+
         <Card className="shadow-xl animate-slide-up">
           <CardHeader className="text-center">
             <h2 className="text-xl font-semibold">Masuk ke Akun</h2>
