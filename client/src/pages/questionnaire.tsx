@@ -254,7 +254,7 @@ export default function Questionnaire() {
         return (
           <div>
             <h2 className="text-xl font-semibold text-slate-800 mb-4">Gejala yang Dialami</h2>
-            <p className="text-slate-600 mb-6">Pilih gejala yang Anda rasakan dalam 2 minggu terakhir:</p>
+            <p className="text-slate-600 mb-6">過去2週間に感じた症状を選択してください:</p>
             
             <div className="space-y-4 mb-6">
               {symptoms.map((symptom) => (

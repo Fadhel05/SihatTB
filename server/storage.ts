@@ -501,7 +501,7 @@ const addMockUsers = async () => {
       gender: 'male',
       address: 'Jl. Merdeka No. 45, Bandung',
       phone: '081234567890',
-      emergency_contact: 'Ibu Febrilianto',
+      emergency_contact: 'フェブリリアント母',
       emergency_phone: '081234567891',
     });
     
@@ -515,7 +515,7 @@ const addMockUsers = async () => {
       gender: 'female',
       address: 'Jl. Sudirman No. 88, Jakarta',
       phone: '081234567892',
-      emergency_contact: 'Ayah Zahida',
+      emergency_contact: 'ザヒダ父',
       emergency_phone: '081234567893',
     });
     
@@ -529,7 +529,7 @@ const addMockUsers = async () => {
       gender: 'female',
       address: 'Jl. Diponegoro No. 22, Yogyakarta',
       phone: '081234567894',
-      emergency_contact: 'Keluarga Anthea',
+      emergency_contact: 'アンセア家族',
       emergency_phone: '081234567895',
     });
     

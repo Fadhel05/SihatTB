@@ -21,7 +21,7 @@ router.get("/", async (req: any, res) => {
     res.json(complaints);
   } catch (error) {
     logger.error({ error, path: "/api/complaints GET" }, "Failed to fetch complaints");
-    res.status(500).json({ message: "Gagal mengambil daftar keluhan" });
+    res.status(500).json({ message: "苦情リストの取得に失敗しました" });
   }
 });
 
@@ -43,7 +43,7 @@ router.post("/", async (req: any, res) => {
       }, "Invalid request data");
       
       return res.status(400).json({ 
-        message: "Data keluhan tidak valid", 
+        message: "苦情データが無効です", 
         details: parsed.error.flatten().fieldErrors 
       });
     }

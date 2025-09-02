@@ -70,8 +70,8 @@ export default function DoctorPatientDetail() {
           </div>
           <Card>
             <CardContent className="text-center py-12">
-              <h2 className="text-xl font-semibold mb-2">Pasien tidak ditemukan</h2>
-              <p className="text-gray-600">Pasien yang Anda cari tidak tersedia.</p>
+              <h2 className="text-xl font-semibold mb-2">患者が見つかりません</h2>
+              <p className="text-gray-600">お探しの患者は利用できません。</p>
             </CardContent>
           </Card>
         </div>
@@ -88,18 +88,18 @@ export default function DoctorPatientDetail() {
             <BackButton fallbackPath="/doctor/patients" variant="white" />
             <div>
               <h1 className="text-2xl font-bold text-white">{patient.full_name}</h1>
-              <p className="text-white/80">Detail pasien dan riwayat pengobatan</p>
+              <p className="text-white/80">患者の詳細と治療歴</p>
             </div>
           </div>
           
           <div className="flex gap-2">
             <Button variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20">
               <Calendar className="h-4 w-4 mr-2" />
-              Jadwalkan Kontrol
+              コントロールをスケジュール
             </Button>
             <Button className="bg-white text-sihat-blue hover:bg-gray-50">
               <FileText className="h-4 w-4 mr-2" />
-              Tambah Catatan
+              メモを追加
             </Button>
           </div>
         </div>
@@ -111,14 +111,14 @@ export default function DoctorPatientDetail() {
               <div className="w-10 h-10 bg-sihat-blue rounded-full flex items-center justify-center text-white font-semibold">
                 {patient.full_name.charAt(0).toUpperCase()}
               </div>
-              Informasi Pasien
+              患者情報
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Nama Lengkap</label>
+                  <label className="text-sm font-medium text-gray-500">氏名</label>
                   <p className="font-semibold">{patient.full_name}</p>
                 </div>
                 <div>
@@ -126,12 +126,12 @@ export default function DoctorPatientDetail() {
                   <p className="font-mono">{patient.nik}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Tanggal Lahir & Usia</label>
-                  <p>{new Date(patient.birth_date).toLocaleDateString('id-ID')} ({calculateAge(patient.birth_date)} tahun)</p>
+                  <label className="text-sm font-medium text-gray-500">生年月日と年齢</label>
+                  <p>{new Date(patient.birth_date).toLocaleDateString('ja-JP')} ({calculateAge(patient.birth_date)}歳)</p>
                 </div>
                 {patient.gender && (
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Jenis Kelamin</label>
+                    <label className="text-sm font-medium text-gray-500">性別</label>
                     <p className="capitalize">{patient.gender === 'male' ? 'Laki-laki' : 'Perempuan'}</p>
                   </div>
                 )}
@@ -167,7 +167,7 @@ export default function DoctorPatientDetail() {
                 )}
                 {patient.emergency_contact && (
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Kontak Darurat</label>
+                    <label className="text-sm font-medium text-gray-500">緊急連絡先</label>
                     <p>{patient.emergency_contact}</p>
                     {patient.emergency_phone && (
                       <p className="text-sm text-gray-600">{patient.emergency_phone}</p>
@@ -205,7 +205,7 @@ export default function DoctorPatientDetail() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
                     <Badge className="bg-orange-100 text-orange-800">Fase Intensif</Badge>
-                    <span className="text-sm text-gray-600">Aktif sejak {new Date(patient.created_at).toLocaleDateString('id-ID')}</span>
+                    <span className="text-sm text-gray-600">{new Date(patient.created_at).toLocaleDateString('ja-JP')}からアクティブ</span>
                   </div>
                   
                   <div className="border rounded-lg p-4">
@@ -253,7 +253,7 @@ export default function DoctorPatientDetail() {
               <CardContent>
                 <div className="text-center py-8">
                   <TestTube className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">Belum ada hasil lab yang diupload</p>
+                  <p className="text-gray-600">アップロードされた検査結果はまだありません</p>
                   <p className="text-sm text-gray-500">Upload hasil lab pertama untuk pasien ini</p>
                 </div>
               </CardContent>
@@ -274,7 +274,7 @@ export default function DoctorPatientDetail() {
               <CardContent>
                 <div className="text-center py-8">
                   <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">Belum ada jadwal kontrol</p>
+                  <p className="text-gray-600">コントロールのスケジュールはまだありません</p>
                   <p className="text-sm text-gray-500">Buat jadwal kontrol rutin untuk pasien</p>
                 </div>
               </CardContent>

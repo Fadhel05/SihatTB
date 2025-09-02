@@ -309,7 +309,7 @@ export default function DoctorDashboard() {
                           </p>
                           <div className="flex items-center space-x-4 text-sm text-slate-500">
                             <span data-testid={`patient-phase-${patient.id}`}>
-                              {patient.phase === 'intensive' ? 'Fase Intensif' : 'Fase Lanjutan'}
+                              {patient.phase === 'intensive' ? '集中治療期' : '継続治療期'}
                             </span>
                             <span className="flex items-center space-x-1">
                               <Calendar className="w-3 h-3" />

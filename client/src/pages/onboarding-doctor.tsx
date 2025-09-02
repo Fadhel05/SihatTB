@@ -23,8 +23,8 @@ export default function OnboardingDoctor() {
   const handleSubmit = async () => {
     if (!formData.licenseNumber.trim() || !formData.hospital.trim()) {
       toast({
-        title: "Data tidak lengkap",
-        description: "Nomor STR dan nama rumah sakit wajib diisi",
+        title: "データが不完全です",
+        description: "STR番号と病院名の入力が必要です",
         variant: "destructive",
       });
       return;
@@ -57,8 +57,8 @@ export default function OnboardingDoctor() {
       setLocation('/doctor');
 
       toast({
-        title: "Profil dokter berhasil dibuat!",
-        description: "Selamat datang di SihatTB",
+        title: "医師プロフィールが正常に作成されました！",
+        description: "SihatTBへいらっしゃいませ",
       });
 
     } catch (error: any) {

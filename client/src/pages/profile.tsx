@@ -77,7 +77,7 @@ export default function Profile() {
     },
     onSuccess: () => {
       toast({
-        title: 'Berhasil',
+        title: '成功',
         description: 'Profil Anda telah diperbarui',
       });
       queryClient.invalidateQueries({ queryKey: ['/api/patient/profile'] });
@@ -85,7 +85,7 @@ export default function Profile() {
     onError: (error: any) => {
       toast({
         title: 'Error',
-        description: error.message || 'Gagal memperbarui profil',
+        description: error.message || 'プロフィールの更新に失敗しました',
         variant: 'destructive',
       });
     },
@@ -193,7 +193,7 @@ export default function Profile() {
                       <FormLabel>Nama Lengkap</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Masukkan nama lengkap"
+                          placeholder="氏名を入力してください"
                           data-testid="input-full-name"
                           {...field}
                         />
@@ -211,7 +211,7 @@ export default function Profile() {
                       <FormLabel>Nomor Telepon</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Masukkan nomor telepon"
+                          placeholder="電話番号を入力してください"
                           data-testid="input-phone"
                           {...field}
                         />
@@ -229,7 +229,7 @@ export default function Profile() {
                       <FormLabel>Alamat</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Masukkan alamat lengkap"
+                          placeholder="住所を入力してください"
                           data-testid="input-address"
                           {...field}
                         />
@@ -244,7 +244,7 @@ export default function Profile() {
                   name="emergency_contact"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Kontak Darurat (Nama)</FormLabel>
+                      <FormLabel>緊急連絡先（氏名）</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Nama kontak darurat"
@@ -262,7 +262,7 @@ export default function Profile() {
                   name="emergency_phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nomor Kontak Darurat</FormLabel>
+                      <FormLabel>緊急連絡先電話番号</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Nomor telepon kontak darurat"

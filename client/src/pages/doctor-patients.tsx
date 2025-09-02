@@ -158,13 +158,13 @@ export default function DoctorPatients() {
                 <p className="text-gray-600 mb-4">
                   {searchQuery 
                     ? "Coba ubah kata kunci pencarian" 
-                    : "Tambahkan pasien pertama untuk mulai memantau pengobatan TB"
+                    : "結核治療のモニタリングを開始するために最初の患者を追加してください"
                   }
                 </p>
                 {!searchQuery && (
                   <Button>
                     <Plus className="h-4 w-4 mr-2" />
-                    Tambah Pasien Pertama
+                    最初の患者を追加
                   </Button>
                 )}
               </CardContent>

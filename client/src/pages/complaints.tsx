@@ -182,7 +182,7 @@ export default function Complaints() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Kirim Keluhan Baru</DialogTitle>
+                <DialogTitle>新しい苦情を送信</DialogTitle>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -229,7 +229,7 @@ export default function Complaints() {
                       variant="ghost"
                       onClick={() => setDialogOpen(false)}
                       className="text-slate-600 hover:bg-slate-100"
-                      ariaLabel="Batal kirim keluhan"
+                      ariaLabel="苦情送信をキャンセル"
                       data-testid="button-cancel-complaint"
                     >
                       キャンセル
@@ -238,7 +238,7 @@ export default function Complaints() {
                       type="submit"
                       loading={createComplaintMutation.isPending}
                       className="bg-sihat-blue hover:bg-sihat-dark-blue text-white"
-                      ariaLabel="Kirim keluhan ke dokter"
+                      ariaLabel="医師に苦情を送信"
                       data-testid="button-submit-complaint"
                     >
                       苦情を送信

@@ -98,8 +98,8 @@ export default function Reminders() {
     setIsDialogOpen(false);
     
     toast({
-      title: "Pengingat ditambahkan",
-      description: `Pengingat untuk ${reminder.title} berhasil dibuat`,
+      title: "リマインダーが追加されました",
+      description: `${reminder.title}のリマインダーが正常に作成されました`,
     });
 
     // Schedule notification
@@ -122,8 +122,8 @@ export default function Reminders() {
     saveReminders(updatedReminders);
     
     toast({
-      title: "Pengingat dihapus",
-      description: "Pengingat berhasil dihapus",
+      title: "リマインダーが削除されました",
+      description: "リマインダーが正常に削除されました",
     });
   };
 
@@ -145,8 +145,8 @@ export default function Reminders() {
     setTimeout(() => {
       if (reminder.is_active && "serviceWorker" in navigator) {
         navigator.serviceWorker.ready.then((registration) => {
-          registration.showNotification("Waktunya Minum Obat! 💊", {
-            body: `Saatnya minum ${reminder.title}`,
+          registration.showNotification("服薬の時間です！💊", {
+            body: `${reminder.title}を服用する時間です`,
             icon: "/icon-192x192.png",
             badge: "/icon-192x192.png",
             tag: `medication-${reminder.id}`,
@@ -172,8 +172,8 @@ export default function Reminders() {
           <div className="flex items-center gap-4">
             <BackButton fallbackPath="/patient" />
             <div>
-              <h1 className="text-2xl font-bold text-white">Pengingat Obat</h1>
-              <p className="text-white/80">Atur jadwal minum obat Anda</p>
+              <h1 className="text-2xl font-bold text-white">薬のリマインダー</h1>
+              <p className="text-white/80">あなたの服薬スケジュールを設定します</p>
             </div>
           </div>
           
@@ -181,26 +181,26 @@ export default function Reminders() {
             <DialogTrigger asChild>
               <Button data-testid="button-add-reminder" className="bg-white text-sihat-blue hover:bg-gray-50">
                 <Plus className="h-4 w-4 mr-2" />
-                Tambah
+                追加
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Tambah Pengingat Baru</DialogTitle>
+                <DialogTitle>新しいリマインダーを追加</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="title">Nama Obat</Label>
+                  <Label htmlFor="title">薬名</Label>
                   <Input
                     id="title"
                     data-testid="input-reminder-title"
-                    placeholder="Contoh: Rifampin + Isoniazid"
+                    placeholder="例: リファンピン + イソニアジド"
                     value={newReminder.title}
                     onChange={(e) => setNewReminder(prev => ({ ...prev, title: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="time">Waktu</Label>
+                  <Label htmlFor="time">時間</Label>
                   <Input
                     id="time"
                     type="time"
@@ -210,7 +210,7 @@ export default function Reminders() {
                   />
                 </div>
                 <Button data-testid="button-save-reminder" onClick={addReminder} className="w-full">
-                  Simpan Pengingat
+                  リマインダーを保存
                 </Button>
               </div>
             </DialogContent>
@@ -222,21 +222,21 @@ export default function Reminders() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {notificationsEnabled ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
-              Notifikasi Push
+              プッシュ通知
             </CardTitle>
           </CardHeader>
           <CardContent>
             {!notificationsEnabled ? (
               <div className="space-y-3">
                 <p className="text-sm text-gray-600">
-                  Aktifkan notifikasi untuk mendapatkan pengingat otomatis saat waktunya minum obat.
+                  服薬時間に自動リマインダーを受け取るために通知を有効にしてください。
                 </p>
                 <Button 
                   data-testid="button-enable-notifications"
                   onClick={requestNotificationPermission}
                   variant="outline"
                 >
-                  Aktifkan Notifikasi
+                  通知を有効にする
                 </Button>
               </div>
             ) : (
@@ -254,9 +254,9 @@ export default function Reminders() {
             <Card>
               <CardContent className="text-center py-12">
                 <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Belum ada pengingat</h3>
+                <h3 className="text-lg font-semibold mb-2">リマインダーはまだありません</h3>
                 <p className="text-gray-600 mb-4">
-                  Tambahkan pengingat untuk membantu Anda mengingat waktu minum obat
+                  服薬時間を思い出すためのリマインダーを追加してください
                 </p>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
