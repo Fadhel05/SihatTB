@@ -21,36 +21,36 @@ const TOTAL_STEPS = 5;
 
 // Define validation schemas for each step
 const symptomsSchema = z.object({
-  symptoms: z.array(z.string()).min(1, "Pilih minimal satu gejala"),
-  severityLevel: z.string().min(1, "Pilih tingkat keparahan").refine((val) => ["ringan", "sedang", "berat"].includes(val), "Pilih tingkat keparahan yang valid"),
-  duration: z.string().min(1, "Pilih durasi gejala").refine((val) => ["kurang-1-minggu", "1-2-minggu", "lebih-2-minggu"].includes(val), "Pilih durasi gejala yang valid"),
+  symptoms: z.array(z.string()).min(1, "少なくとも1つの症状を選択してください"),
+  severityLevel: z.string().min(1, "重症度を選択してください").refine((val) => ["ringan", "sedang", "berat"].includes(val), "有効な重症度を選択してください"),
+  duration: z.string().min(1, "症状の期間を選択してください").refine((val) => ["kurang-1-minggu", "1-2-minggu", "lebih-2-minggu"].includes(val), "有効な症状期間を選択してください"),
 });
 
 const historySchema = z.object({
-  previousTB: z.string().min(1, "Pilih riwayat TB sebelumnya").refine((val) => ["ya", "tidak"].includes(val), "Pilih riwayat TB yang valid"),
-  familyHistory: z.string().min(1, "Pilih riwayat TB keluarga").refine((val) => ["ya", "tidak"].includes(val), "Pilih riwayat TB keluarga yang valid"),
+  previousTB: z.string().min(1, "結核の既往歴を選択してください").refine((val) => ["ya", "tidak"].includes(val), "有効な結核既往歴を選択してください"),
+  familyHistory: z.string().min(1, "家族の結核歴を選択してください").refine((val) => ["ya", "tidak"].includes(val), "有効な家族歴を選択してください"),
   previousTreatment: z.string().optional(),
   allergies: z.string().optional(),
 });
 
 const socialSchema = z.object({
-  livingCondition: z.string().min(1, "Pilih kondisi tempat tinggal").refine((val) => ["sendiri", "keluarga", "kos", "lainnya"].includes(val), "Pilih kondisi tempat tinggal yang valid"),
-  ventilation: z.string().min(1, "Pilih kondisi ventilasi").refine((val) => ["baik", "sedang", "buruk"].includes(val), "Pilih kondisi ventilasi yang valid"),
-  smoking: z.string().min(1, "Pilih kebiasaan merokok").refine((val) => ["tidak", "kadang", "rutin"].includes(val), "Pilih kebiasaan merokok yang valid"),
-  workExposure: z.string().min(1, "Pilih paparan di tempat kerja").refine((val) => ["ya", "tidak"].includes(val), "Pilih paparan di tempat kerja yang valid"),
+  livingCondition: z.string().min(1, "住居状況を選択してください").refine((val) => ["sendiri", "keluarga", "kos", "lainnya"].includes(val), "有効な住居状況を選択してください"),
+  ventilation: z.string().min(1, "換気状態を選択してください").refine((val) => ["baik", "sedang", "buruk"].includes(val), "有効な換気状態を選択してください"),
+  smoking: z.string().min(1, "喜煙習慣を選択してください").refine((val) => ["tidak", "kadang", "rutin"].includes(val), "有効な喜煙習慣を選択してください"),
+  workExposure: z.string().min(1, "職場での曝露を選択してください").refine((val) => ["ya", "tidak"].includes(val), "有効な職場曝露を選択してください"),
 });
 
 const adherenceSchema = z.object({
-  medicationCompliance: z.string().min(1, "Pilih tingkat kepatuhan").refine((val) => ["selalu", "sering", "kadang", "jarang"].includes(val), "Pilih tingkat kepatuhan yang valid"),
-  missedDoses: z.string().min(1, "Pilih frekuensi lupa minum obat").refine((val) => ["tidak-pernah", "1-2-kali", "3-5-kali", "lebih-5-kali"].includes(val), "Pilih frekuensi lupa minum obat yang valid"),
+  medicationCompliance: z.string().min(1, "服薬遵守レベルを選択してください").refine((val) => ["selalu", "sering", "kadang", "jarang"].includes(val), "有効な遵守レベルを選択してください"),
+  missedDoses: z.string().min(1, "服薬を忘れる頻度を選択してください").refine((val) => ["tidak-pernah", "1-2-kali", "3-5-kali", "lebih-5-kali"].includes(val), "有効な服薬忘れ頻度を選択してください"),
   sideEffects: z.array(z.string()),
-  difficultyLevel: z.string().min(1, "Pilih tingkat kesulitan minum obat").refine((val) => ["mudah", "sedang", "sulit"].includes(val), "Pilih tingkat kesulitan yang valid"),
+  difficultyLevel: z.string().min(1, "服薬の難易度を選択してください").refine((val) => ["mudah", "sedang", "sulit"].includes(val), "有効な難易度を選択してください"),
 });
 
 const mentalHealthSchema = z.object({
-  moodLevel: z.string().min(1, "Pilih kondisi mood").refine((val) => ["sangat-baik", "baik", "biasa", "buruk", "sangat-buruk"].includes(val), "Pilih kondisi mood yang valid"),
-  anxietyLevel: z.string().min(1, "Pilih tingkat kecemasan").refine((val) => ["tidak-ada", "ringan", "sedang", "tinggi"].includes(val), "Pilih tingkat kecemasan yang valid"),
-  supportSystem: z.string().min(1, "Pilih tingkat dukungan").refine((val) => ["sangat-baik", "baik", "cukup", "kurang"].includes(val), "Pilih tingkat dukungan yang valid"),
+  moodLevel: z.string().min(1, "気分状態を選択してください").refine((val) => ["sangat-baik", "baik", "biasa", "buruk", "sangat-buruk"].includes(val), "有効な気分状態を選択してください"),
+  anxietyLevel: z.string().min(1, "不安レベルを選択してください").refine((val) => ["tidak-ada", "ringan", "sedang", "tinggi"].includes(val), "有効な不安レベルを選択してください"),
+  supportSystem: z.string().min(1, "サポートレベルを選択してください").refine((val) => ["sangat-baik", "baik", "cukup", "kurang"].includes(val), "有効なサポートレベルを選択してください"),
   additionalConcerns: z.string().optional(),
 });
 
@@ -62,29 +62,29 @@ interface Symptom {
 }
 
 const symptoms: Symptom[] = [
-  { id: 'fever', label: 'Demam > 1 bulan', icon: Thermometer, color: 'text-red-500' },
-  { id: 'cough', label: 'Batuk berdahak > 2 minggu', icon: Wind, color: 'text-blue-500' },
-  { id: 'blood_sputum', label: 'Dahak berdarah', icon: Droplet, color: 'text-red-600' },
-  { id: 'night_sweats', label: 'Keringat malam', icon: Moon, color: 'text-purple-500' },
-  { id: 'weight_loss', label: 'Penurunan berat badan', icon: AlertTriangle, color: 'text-orange-500' },
-  { id: 'fatigue', label: 'Mudah lelah', icon: AlertTriangle, color: 'text-gray-500' },
-  { id: 'appetite_loss', label: 'Nafsu makan menurun', icon: AlertTriangle, color: 'text-yellow-500' },
-  { id: 'chest_pain', label: 'Nyeri dada', icon: AlertTriangle, color: 'text-red-400' },
+  { id: 'fever', label: '発熱 > 1ヶ月', icon: Thermometer, color: 'text-red-500' },
+  { id: 'cough', label: 'たんを伴う咳 > 2週間', icon: Wind, color: 'text-blue-500' },
+  { id: 'blood_sputum', label: '血たん', icon: Droplet, color: 'text-red-600' },
+  { id: 'night_sweats', label: '夜間発汗', icon: Moon, color: 'text-purple-500' },
+  { id: 'weight_loss', label: '体重減少', icon: AlertTriangle, color: 'text-orange-500' },
+  { id: 'fatigue', label: '疲労感', icon: AlertTriangle, color: 'text-gray-500' },
+  { id: 'appetite_loss', label: '食欲不振', icon: AlertTriangle, color: 'text-yellow-500' },
+  { id: 'chest_pain', label: '胸痛', icon: AlertTriangle, color: 'text-red-400' },
 ];
 
 const sideEffectOptions = [
-  "Mual",
-  "Muntah", 
-  "Pusing",
-  "Gatal-gatal",
-  "Perubahan warna urin",
-  "Gangguan penglihatan",
-  "Tidak ada efek samping",
+  "吐き気",
+  "嘔吐", 
+  "めまい",
+  "かゆみ",
+  "尿の色の変化",
+  "視覚障害",
+  "副作用なし",
 ];
 
 export default function Questionnaire() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(4); // Start at step 4 for testing
+  const [currentStep, setCurrentStep] = useState(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -170,16 +170,16 @@ export default function Questionnaire() {
     },
     onSuccess: () => {
       toast({
-        title: "Kuesioner berhasil dikirim!",
-        description: "Terima kasih telah mengisi kuesioner. Dokter akan meninjau jawaban Anda.",
+        title: "アンケートの送信が成功しました！",
+        description: "アンケートにご回答いただきありがとうございます。医師があなたの回答を確認いたします。",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/patient"] });
       setLocation("/patient");
     },
     onError: () => {
       toast({
-        title: "Gagal mengirim kuesioner",
-        description: "Terjadi kesalahan. Silakan coba lagi.",
+        title: "アンケートの送信に失敗しました",
+        description: "エラーが発生しました。もう一度お試しください。",
         variant: "destructive",
       });
     },
@@ -190,8 +190,8 @@ export default function Questionnaire() {
     const isValid = await currentForm.trigger();
     if (!isValid) {
       toast({
-        title: "Data tidak lengkap",
-        description: "Harap lengkapi semua field yang diperlukan.",
+        title: "データが不完全です",
+        description: "必要なすべてのフィールドを入力してください。",
         variant: "destructive",
       });
       return;
@@ -997,10 +997,10 @@ export default function Questionnaire() {
                     variant="outline"
                     onClick={prevStep}
                     className="border-sihat-blue text-sihat-blue hover:bg-sihat-blue hover:text-white"
-                    ariaLabel="Kembali ke langkah sebelumnya"
+                    ariaLabel="前のステップに戻る"
                     data-testid="button-previous"
                   >
-                    Sebelumnya
+                    前へ
                   </Button>
                 )}
                 {currentStep === 1 && (
@@ -1011,11 +1011,11 @@ export default function Questionnaire() {
                   loading={submitMutation.isPending}
                   className="bg-sihat-blue hover:bg-sihat-dark-blue text-white"
                   variant="solid"
-                  ariaLabel={currentStep === TOTAL_STEPS ? "Kirim kuesioner" : "Lanjut ke langkah berikutnya"}
+                  ariaLabel={currentStep === TOTAL_STEPS ? "アンケートを送信" : "次のステップへ進む"}
                   rightIcon={currentStep === TOTAL_STEPS ? <CheckCircle className="w-4 h-4" /> : undefined}
                   data-testid="button-next"
                 >
-                  {currentStep === TOTAL_STEPS ? "Kirim Kuesioner" : "Lanjut"}
+                  {currentStep === TOTAL_STEPS ? "アンケートを送信" : "次へ"}
                 </Button>
               </div>
             </div>

@@ -17,11 +17,11 @@ import { Patient } from '@shared/schema';
 import BottomNav from '@/components/bottom-nav';
 
 const profileSchema = z.object({
-  full_name: z.string().min(2, 'Nama minimal 2 karakter'),
-  phone: z.string().min(10, 'Nomor telepon minimal 10 digit'),
-  address: z.string().min(5, 'Alamat minimal 5 karakter'),
-  emergency_contact: z.string().min(2, 'Nama kontak darurat minimal 2 karakter'),
-  emergency_phone: z.string().min(10, 'Nomor kontak darurat minimal 10 digit'),
+  full_name: z.string().min(2, '名前は最低2文字必要です'),
+  phone: z.string().min(10, '電話番号は最低10桁必要です'),
+  address: z.string().min(5, '住所は最低5文字必要です'),
+  emergency_contact: z.string().min(2, '緊急連絡先名は最低2文字必要です'),
+  emergency_phone: z.string().min(10, '緊急連絡先電話番号は最低10桁必要です'),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -281,7 +281,7 @@ export default function Profile() {
                   disabled={updateProfileMutation.isPending}
                   data-testid="button-save-profile"
                 >
-                  {updateProfileMutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  {updateProfileMutation.isPending ? '保存中...' : '変更を保存'}
                 </Button>
               </form>
             </Form>
@@ -298,7 +298,7 @@ export default function Profile() {
               data-testid="button-sign-out"
             >
               <LogOut className="w-4 h-4 mr-2" />
-              Keluar dari Akun
+              アカウントからログアウト
             </Button>
           </CardContent>
         </Card>

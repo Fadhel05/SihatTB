@@ -11,8 +11,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import HexagonLogo from '@/components/hexagon-logo';
 
 const loginSchema = z.object({
-  email: z.string().email('Email tidak valid'),
-  password: z.string().min(6, 'Password minimal 6 karakter'),
+  email: z.string().email('メールアドレスが無効です'),
+  password: z.string().min(6, 'パスワードは6文字以上である必要があります'),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -60,29 +60,29 @@ export default function Login() {
             <HexagonLogo size="lg" />
           </div>
           <h1 className="text-3xl font-bold text-slate-800 mb-2">SihatTB</h1>
-          <p className="text-slate-600">Manajemen Perawatan Tuberkulosis</p>
+          <p className="text-slate-600">結核治療管理システム</p>
         </div>
 
         {/* Demo Account Information Bar */}
         <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-200 rounded-lg shadow-sm">
-          <h3 className="text-sm font-semibold text-blue-800 mb-2">Masuklah dengan Akun Demo:</h3>
+          <h3 className="text-sm font-semibold text-blue-800 mb-2">デモアカウントでログイン:</h3>
           <div className="space-y-2 text-xs">
             <div className="bg-white p-2 rounded border-l-4 border-blue-400">
-              <p className="font-medium text-blue-700">Login as Doctor</p>
-              <p className="text-slate-600">Email: dr.sihat@hospital.com</p>
-              <p className="text-slate-600">Password: doctor123</p>
+              <p className="font-medium text-blue-700">医師としてログイン</p>
+              <p className="text-slate-600">メール: dr.sihat@hospital.com</p>
+              <p className="text-slate-600">パスワード: doctor123</p>
             </div>
             <div className="bg-white p-2 rounded border-l-4 border-teal-400">
-              <p className="font-medium text-teal-700">Login as Patient</p>
-              <p className="text-slate-600">Email: nabilaalyazhd@gmail.com</p>
-              <p className="text-slate-600">Password: 12345678</p>
+              <p className="font-medium text-teal-700">患者としてログイン</p>
+              <p className="text-slate-600">メール: nabilaalyazhd@gmail.com</p>
+              <p className="text-slate-600">パスワード: 12345678</p>
             </div>
           </div>
         </div>
 
         <Card className="shadow-xl animate-slide-up">
           <CardHeader className="text-center">
-            <h2 className="text-xl font-semibold">Masuk ke Akun</h2>
+            <h2 className="text-xl font-semibold">アカウントにログイン</h2>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -92,11 +92,11 @@ export default function Login() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>メールアドレス</FormLabel>
                       <FormControl>
                         <Input 
                           type="email" 
-                          placeholder="masukkan@email.com"
+                          placeholder="メール@example.com"
                           data-testid="input-email"
                           {...field} 
                         />
@@ -111,7 +111,7 @@ export default function Login() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>パスワード</FormLabel>
                       <FormControl>
                         <Input 
                           type="password" 
@@ -129,10 +129,10 @@ export default function Login() {
                   type="submit" 
                   loading={form.formState.isSubmitting}
                   className="w-full bg-gradient-to-r from-sihat-blue to-sihat-teal hover:from-sihat-dark-blue hover:to-sihat-blue text-white"
-                  ariaLabel="Masuk ke aplikasi"
+                  ariaLabel="アプリケーションにログイン"
                   data-testid="button-login"
                 >
-                  Masuk
+                  ログイン
                 </Button>
               </form>
             </Form>

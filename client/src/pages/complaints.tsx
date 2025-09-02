@@ -24,8 +24,8 @@ type ComplaintForm = {
 };
 
 const complaintSchema = z.object({
-  title: z.string().min(3, "Judul minimal 3 karakter").max(120, "Judul maksimal 120 karakter"),
-  description: z.string().min(10, "Deskripsi minimal 10 karakter").max(4000, "Deskripsi maksimal 4000 karakter"),
+  title: z.string().min(3, "タイトルは最低3文字必要です").max(120, "タイトルは最大120文字までです"),
+  description: z.string().min(10, "説明は最低10文字必要です").max(4000, "説明は最大4000文字までです"),
 });
 
 export default function Complaints() {
@@ -68,23 +68,23 @@ export default function Complaints() {
     },
     onSuccess: () => {
       toast({
-        title: 'Berhasil',
-        description: 'Keluhan Anda telah dikirim',
+        title: '成功',
+        description: 'あなたの苦情が送信されました',
       });
       queryClient.invalidateQueries({ queryKey: ['/api/patient/complaints'] });
       setDialogOpen(false);
       form.reset();
     },
     onError: (error: any) => {
-      let errorMessage = 'Gagal mengirim keluhan';
+      let errorMessage = '苦情の送信に失敗しました';
       
       if (error.message) {
         if (error.message.includes('Data keluhan tidak valid')) {
-          errorMessage = 'Data keluhan tidak valid. Periksa judul (3-120 karakter) dan deskripsi (10-4000 karakter).';
+          errorMessage = '苦情データが無効です。タイトル（3-120文字）と説明（10-4000文字）を確認してください。';
         } else if (error.message.includes('Unauthorized')) {
-          errorMessage = 'Sesi Anda telah berakhir. Silakan login ulang.';
+          errorMessage = 'セッションが終了しました。再度ログインしてください。';
         } else if (error.message.includes('server')) {
-          errorMessage = 'Server bermasalah. Coba lagi beberapa saat.';
+          errorMessage = 'サーバーに問題があります。しばらくしてから再度お試しください。';
         } else {
           errorMessage = error.message;
         }
@@ -131,18 +131,18 @@ export default function Complaints() {
   const getStatusText = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'Menunggu';
+        return '待機中';
       case 'reviewed':
-        return 'Ditinjau';
+        return '確認中';
       case 'resolved':
-        return 'Selesai';
+        return '完了';
       default:
         return status;
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('id-ID', {
+    return new Date(dateString).toLocaleDateString('ja-JP', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -232,7 +232,7 @@ export default function Complaints() {
                       ariaLabel="Batal kirim keluhan"
                       data-testid="button-cancel-complaint"
                     >
-                      Batal
+                      キャンセル
                     </Button>
                     <Button 
                       type="submit"
@@ -241,7 +241,7 @@ export default function Complaints() {
                       ariaLabel="Kirim keluhan ke dokter"
                       data-testid="button-submit-complaint"
                     >
-                      Kirim Keluhan
+                      苦情を送信
                     </Button>
                   </div>
                 </form>

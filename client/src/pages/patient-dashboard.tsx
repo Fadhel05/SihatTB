@@ -19,7 +19,7 @@ const getDisplayName = (email: string, fullName?: string) => {
     'dyanatairdinaanthea@gmail.com': 'Nata'
   };
   
-  return emailToNickname[email] || fullName || 'Pasien';
+  return emailToNickname[email] || fullName || '患者';
 };
 
 export default function PatientDashboard() {
@@ -51,36 +51,36 @@ export default function PatientDashboard() {
 
   const careModules = [
     {
-      title: 'Promotif',
-      subtitle: 'Edukasi & Promosi',
+      title: '予防推進',
+      subtitle: '教育と推進',
       icon: Heart,
       color: 'from-green-400 to-green-500',
       path: '/patient/education',
     },
     {
-      title: 'Preventif',
-      subtitle: 'Pencegahan',
+      title: '予防',
+      subtitle: '病気予防',
       icon: Shield,
       color: 'from-blue-400 to-blue-500',
       path: '/patient/reminders',
     },
     {
-      title: 'Kuratif',
-      subtitle: 'Pengobatan',
+      title: '治療',
+      subtitle: '治療ケア',
       icon: Stethoscope,
       color: 'from-red-400 to-red-500',
       path: '/patient/questionnaire',
     },
     {
-      title: 'Rehabilitatif',
-      subtitle: 'Pemulihan',
+      title: 'リハビリ',
+      subtitle: '回復支援',
       icon: Activity,
       color: 'from-purple-400 to-purple-500',
       path: '/patient/community',
     },
     {
-      title: 'Kesehatan Islam',
-      subtitle: 'Spiritual & Doa',
+      title: 'イスラム健康',
+      subtitle: '精神的ケア',
       icon: Heart,
       color: 'from-emerald-400 to-emerald-500',
       path: '/patient/islamic-health',
@@ -88,11 +88,11 @@ export default function PatientDashboard() {
   ];
 
   const quickActions = [
-    { title: 'Kuesioner', icon: ClipboardList, color: 'text-sihat-blue', path: '/patient/questionnaire' },
-    { title: 'Keluhan', icon: MessageSquare, color: 'text-orange-500', path: '/patient/complaints' },
-    { title: 'Hasil Lab', icon: FileText, color: 'text-purple-500', path: '/patient/lab-results' },
-    { title: 'Jadwal', icon: Calendar, color: 'text-green-500', path: '/patient/appointments' },
-    { title: 'Doa Kesehatan', icon: Heart, color: 'text-emerald-500', path: '/patient/islamic-health' },
+    { title: 'アンケート', icon: ClipboardList, color: 'text-sihat-blue', path: '/patient/questionnaire' },
+    { title: '箘情', icon: MessageSquare, color: 'text-orange-500', path: '/patient/complaints' },
+    { title: '検査結果', icon: FileText, color: 'text-purple-500', path: '/patient/lab-results' },
+    { title: '予約', icon: Calendar, color: 'text-green-500', path: '/patient/appointments' },
+    { title: '健康の祈り', icon: Heart, color: 'text-emerald-500', path: '/patient/islamic-health' },
   ];
 
   if (patientLoading) {
@@ -112,9 +112,9 @@ export default function PatientDashboard() {
             <HexagonLogo size="sm" />
             <div>
               <h1 className="text-lg font-semibold" data-testid="text-welcome">
-                Selamat datang!
+                いらっしゃいませ！
               </h1>
-              <p className="text-sky-100 text-sm">Pasien TB</p>
+              <p className="text-sky-100 text-sm">結核患者</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
@@ -129,7 +129,7 @@ export default function PatientDashboard() {
               className="p-2 hover:bg-white/10 rounded-lg transition-colors min-h-[44px] min-w-[44px]"
               data-testid="button-logout"
             >
-              Keluar
+              ログアウト
             </button>
           </div>
         </div>
@@ -139,13 +139,13 @@ export default function PatientDashboard() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Progress Pengobatan</span>
+                <span className="text-sm font-medium">治療進行状況</span>
                 <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
                   6-Week Pilot
                 </span>
               </div>
               <span className="text-sm" data-testid="text-progress">
-                {progress.days}/{progress.total} hari
+                {progress.days}/{progress.total} 日
               </span>
             </div>
             <div className="w-full bg-white/20 rounded-full h-2">
@@ -155,7 +155,7 @@ export default function PatientDashboard() {
               />
             </div>
             <div className="mt-2 text-xs text-sky-100">
-              Target adherence: 85% | Baseline: 62% | Your contribution to pilot research 📊
+              目標遵守率: 85% | ベースライン: 62% | パイロット研究への貢献 📊
             </div>
           </CardContent>
         </Card>
@@ -165,7 +165,7 @@ export default function PatientDashboard() {
       <main className="p-4">
         {/* Care Modules Grid */}
         <section className="mb-6">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">Modul Perawatan</h2>
+          <h2 className="text-xl font-semibold text-slate-800 mb-4">ケアモジュール</h2>
           
           {/* 4 Modul Utama dalam grid 2x2 */}
           <div className="grid grid-cols-2 gap-4 mb-4">
@@ -216,7 +216,7 @@ export default function PatientDashboard() {
             <Card className="shadow-lg">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold text-slate-800">Pengingat Obat</h3>
+                  <h3 className="text-lg font-semibold text-slate-800">薬のリマインダー</h3>
                   <Switch defaultChecked data-testid="switch-medication-reminder" />
                 </div>
                 {medications.map((medication) => (
@@ -236,10 +236,10 @@ export default function PatientDashboard() {
                       size="md"
                       variant="solid"
                       className="bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 font-medium"
-                      ariaLabel={`Tandai ${medication.name} sudah diminum`}
+                      ariaLabel={`${medication.name}を服用済みとマーク`}
                       data-testid={`button-taken-${medication.id}`}
                     >
-                      Sudah Minum
+                      服用済み
                     </Button>
                   </div>
                 ))}
@@ -250,7 +250,7 @@ export default function PatientDashboard() {
 
         {/* Quick Actions */}
         <section>
-          <h3 className="text-lg font-semibold text-slate-800 mb-4">Aksi Cepat</h3>
+          <h3 className="text-lg font-semibold text-slate-800 mb-4">クイックアクション</h3>
           <div className="grid grid-cols-2 gap-3">
             {quickActions.map((action) => (
               <Link key={action.path} href={action.path}>

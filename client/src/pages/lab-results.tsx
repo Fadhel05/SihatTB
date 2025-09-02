@@ -95,7 +95,7 @@ export default function LabResults() {
                           </span>
                           <span className="flex items-center space-x-1">
                             <User className="w-3 h-3" />
-                            <span>Diunggah dokter</span>
+                            <span>医師によりアップロード</span>
                           </span>
                         </div>
                       </div>
@@ -105,7 +105,7 @@ export default function LabResults() {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <p className="text-slate-600">
-                      File pemeriksaan laboratorium siap untuk diunduh
+                      検査室の検査ファイルがダウンロードの準備ができています
                     </p>
                     <Button
                       onClick={() => handleDownload(result.id, result.title)}
@@ -113,7 +113,7 @@ export default function LabResults() {
                       data-testid={`button-download-${result.id}`}
                     >
                       <Download className="w-4 h-4 mr-2" />
-                      Unduh
+                      ダウンロード
                     </Button>
                   </div>
                 </CardContent>

@@ -39,7 +39,7 @@ export default function DoctorDashboard() {
     motivatedPercent: 86,
     empoweredPercent: 72,
     totalPilotPatients: 25,
-    studyDuration: '6 minggu',
+    studyDuration: '6週間',
     baselineAdherence: 62,
     improvement: 85 - 62 // 23% improvement
   };
@@ -102,9 +102,9 @@ export default function DoctorDashboard() {
             <HexagonLogo size="sm" />
             <div>
               <h1 className="text-lg font-semibold" data-testid="text-doctor-name">
-                {user?.email?.split('@')[0] || 'Dokter'}
+                {user?.email?.split('@')[0] || '医師'}
               </h1>
-              <p className="text-slate-300 text-sm">Dashboard Dokter</p>
+              <p className="text-slate-300 text-sm">医師ダッシュボード</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
@@ -125,7 +125,7 @@ export default function DoctorDashboard() {
               className="p-2 hover:bg-white/10 rounded-lg transition-colors min-h-[44px] min-w-[44px]"
               data-testid="button-logout"
             >
-              Keluar
+              ログアウト
             </button>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default function DoctorDashboard() {
                   <p className="text-2xl font-bold text-slate-800" data-testid="stat-total-patients">
                     {stats?.totalPatients || patients.length}
                   </p>
-                  <p className="text-sm text-slate-500">Total Pasien</p>
+                  <p className="text-sm text-slate-500">総患者数</p>
                 </div>
                 <Users className="w-8 h-8 text-sihat-blue" />
               </div>
@@ -155,7 +155,7 @@ export default function DoctorDashboard() {
                   <p className="text-2xl font-bold text-green-600" data-testid="stat-active-patients">
                     {stats?.activePatients || Math.max(patients.length - 2, 0)}
                   </p>
-                  <p className="text-sm text-slate-500">Aktif</p>
+                  <p className="text-sm text-slate-500">アクティブ</p>
                 </div>
                 <Activity className="w-8 h-8 text-green-500" />
               </div>
@@ -169,7 +169,7 @@ export default function DoctorDashboard() {
                   <p className="text-2xl font-bold text-orange-600" data-testid="stat-pending-complaints">
                     {stats?.pendingComplaints || 5}
                   </p>
-                  <p className="text-sm text-slate-500">Keluhan</p>
+                  <p className="text-sm text-slate-500">苦情</p>
                 </div>
                 <MessageSquare className="w-8 h-8 text-orange-500" />
               </div>
@@ -183,7 +183,7 @@ export default function DoctorDashboard() {
                   <p className="text-2xl font-bold text-purple-600" data-testid="stat-upcoming-appointments">
                     {stats?.upcomingAppointments || 3}
                   </p>
-                  <p className="text-sm text-slate-500">Jadwal</p>
+                  <p className="text-sm text-slate-500">予約</p>
                 </div>
                 <Calendar className="w-8 h-8 text-purple-500" />
               </div>

@@ -20,12 +20,12 @@ interface EducationPost {
 }
 
 const categoryConfig = {
-  promotif: { icon: Heart, label: "Promotif", color: "bg-green-100 text-green-800" },
-  preventif: { icon: Shield, label: "Preventif", color: "bg-blue-100 text-blue-800" },
-  kuratif: { icon: BookOpen, label: "Kuratif", color: "bg-red-100 text-red-800" },
-  rehabilitatif: { icon: Users, label: "Rehabilitatif", color: "bg-purple-100 text-purple-800" },
-  islamic: { icon: Heart, label: "Islam & Kesehatan", color: "bg-emerald-100 text-emerald-800" },
-  community: { icon: Users, label: "Komunitas", color: "bg-yellow-100 text-yellow-800" },
+  promotif: { icon: Heart, label: "予防推進", color: "bg-green-100 text-green-800" },
+  preventif: { icon: Shield, label: "予防", color: "bg-blue-100 text-blue-800" },
+  kuratif: { icon: BookOpen, label: "治療", color: "bg-red-100 text-red-800" },
+  rehabilitatif: { icon: Users, label: "リハビリ", color: "bg-purple-100 text-purple-800" },
+  islamic: { icon: Heart, label: "イスラムと健康", color: "bg-emerald-100 text-emerald-800" },
+  community: { icon: Users, label: "コミュニティ", color: "bg-yellow-100 text-yellow-800" },
 };
 
 export default function Education() {
@@ -48,41 +48,41 @@ export default function Education() {
   const islamicContent = [
     {
       id: 'doa-kesehatan',
-      title: 'Doa Kesehatan dalam Islam',
+      title: 'イスラムにおける健康の祈り',
       category: 'islamic' as const,
-      body: '"Allahumma \'afini fi badani, Allahumma \'afini fi sam\'i, Allahumma \'afini fi bashari" - Ya Allah, sehatkan tubuhku, Ya Allah sehatkan pendengaranku, Ya Allah sehatkan penglihatanku. Islam mengajarkan pentingnya menjaga kesehatan sebagai amanah dari Allah SWT.',
+      body: '"Allahumma \'afini fi badani, Allahumma \'afini fi sam\'i, Allahumma \'afini fi bashari" - アッラーよ、私の体を健康にしてください。アッラーよ、私の聴力を健康にしてください。アッラーよ、私の視力を健康にしてください。イスラムは、健康をアッラーからの委託として守ることの重要性を教えています。',
       cover_url: null,
       created_at: new Date(),
     },
     {
       id: 'hikmah-sakit',
-      title: 'Hikmah Sakit dalam Al-Quran',
+      title: 'クルアーンにおける病気の知恵',
       category: 'islamic' as const,
-      body: '"Dan barangsiapa bertakwa kepada Allah niscaya Allah mengadakan baginya jalan keluar" (QS. At-Talaq: 2). Sakit adalah ujian dan juga cara Allah membersihkan dosa-dosa kita. Bersabar dalam menghadapi penyakit adalah bagian dari ibadah.',
+      body: '"アッラーを畏れる者には、アッラーが出口を設けてくださる"（クルアーン 65:2）。病気は試練であり、またアッラーが私たちの罪を清める方法でもあります。病気に対して忍耐することは礼拝の一部です。',
       cover_url: null,
       created_at: new Date(),
     },
     {
       id: 'kebersihan-hadits',
-      title: 'Menjaga Kebersihan Menurut Hadits',
+      title: 'ハディースによる清潔の維持',
       category: 'islamic' as const,
-      body: '"Kebersihan adalah sebagian dari iman" (HR. Muslim). Rasulullah SAW sangat menekankan pentingnya kebersihan, termasuk mencuci tangan, menjaga kebersihan rumah, dan menghindari tempat yang kotor untuk mencegah penyakit.',
+      body: '"清潔は信仰の一部である"（ムスリム伝承）。預言者ムハンマド（平安あれ）は、手洗い、家の清潔保持、病気予防のための汚い場所の回避など、清潔の重要性を強調されました。',
       cover_url: null,
       created_at: new Date(),
     },
     {
       id: 'ruqyah-kesembuhan',
-      title: 'Ruqyah untuk Kesembuhan',
+      title: '治癒のためのルクヤ',
       category: 'islamic' as const,
-      body: 'Al-Fatihah dan ayat Kursi dapat dibaca sebagai ruqyah untuk kesembuhan. "Dan Kami turunkan dari Al-Quran suatu yang menjadi penawar dan rahmat bagi orang-orang yang beriman" (QS. Al-Isra: 82).',
+      body: 'アル・ファーティハとアーヤト・クルシーは治癒のためのルクヤとして読むことができます。"私たちはクルアーンから、信者たちにとって治療と慈悲となるものを降した"（クルアーン 17:82）。',
       cover_url: null,
       created_at: new Date(),
     },
     {
       id: 'puasa-kesehatan',
-      title: 'Puasa dan Kesehatan',
+      title: '断食と健康',
       category: 'islamic' as const,
-      body: '"Berpuasalah, niscaya kamu sehat" (HR. Ahmad). Puasa memiliki banyak manfaat kesehatan termasuk detoksifikasi tubuh, meningkatkan imunitas, dan membantu proses penyembuhan.',
+      body: '"断食しなさい、そうすればあなたは健康になるでしょう"（アフマド伝承）。断食には、体のデトックス、免疫力の向上、治癒過程の支援など、多くの健康上の利益があります。',
       cover_url: null,
       created_at: new Date(),
     }
@@ -112,8 +112,8 @@ export default function Education() {
         <div className="flex items-center gap-4 mb-6">
           <BackButton fallbackPath="/patient" variant="white" />
           <div>
-            <h1 className="text-2xl font-bold text-white">Edukasi Kesehatan</h1>
-            <p className="text-white/80">Pelajari tentang tuberkulosis dan kesehatan Anda</p>
+            <h1 className="text-2xl font-bold text-white">健康教育</h1>
+            <p className="text-white/80">結核とあなたの健康について学びましょう</p>
           </div>
         </div>
 
@@ -122,7 +122,7 @@ export default function Education() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
             data-testid="input-search"
-            placeholder="Cari artikel edukasi..."
+            placeholder="教育記事を検索..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-white"
@@ -133,22 +133,22 @@ export default function Education() {
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-6">
           <TabsList className="grid w-full grid-cols-6 bg-white/20 backdrop-blur-sm">
             <TabsTrigger value="all" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Semua
+              すべて
             </TabsTrigger>
             <TabsTrigger value="promotif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Promotif
+              予防推進
             </TabsTrigger>
             <TabsTrigger value="preventif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Preventif
+              予防
             </TabsTrigger>
             <TabsTrigger value="kuratif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Kuratif
+              治療
             </TabsTrigger>
             <TabsTrigger value="rehabilitatif" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Rehabilitatif
+              リハビリ
             </TabsTrigger>
             <TabsTrigger value="islamic" className="text-white data-[state=active]:bg-white data-[state=active]:text-sihat-blue text-xs">
-              Islam
+              イスラム
             </TabsTrigger>
           </TabsList>
         </Tabs>

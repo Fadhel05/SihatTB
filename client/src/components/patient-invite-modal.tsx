@@ -142,7 +142,7 @@ export default function PatientInviteModal({ open, onOpenChange }: PatientInvite
               name="birthDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tanggal Lahir</FormLabel>
+                  <FormLabel>生年月日</FormLabel>
                   <FormControl>
                     <Input 
                       type="date"
@@ -162,7 +162,7 @@ export default function PatientInviteModal({ open, onOpenChange }: PatientInvite
                 onClick={() => onOpenChange(false)}
                 data-testid="button-cancel-invite"
               >
-                Batal
+                キャンセル
               </Button>
               <Button 
                 type="submit"
@@ -170,7 +170,7 @@ export default function PatientInviteModal({ open, onOpenChange }: PatientInvite
                 disabled={inviteMutation.isPending}
                 data-testid="button-send-invite"
               >
-                {inviteMutation.isPending ? 'Mengirim...' : 'Kirim Undangan'}
+                {inviteMutation.isPending ? '送信中...' : '招待を送信'}
               </Button>
             </div>
           </form>

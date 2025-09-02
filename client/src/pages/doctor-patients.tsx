@@ -75,17 +75,17 @@ export default function DoctorPatients() {
               </Button>
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-white">Manajemen Pasien</h1>
-              <p className="text-white/80">Kelola dan pantau pasien TB Anda</p>
+              <h1 className="text-2xl font-bold text-white">患者管理</h1>
+              <p className="text-white/80">あなたの結核患者を管理・モニターします</p>
             </div>
           </div>
           
           <Button 
             className="bg-white text-sihat-blue hover:bg-gray-50 hover:text-sihat-dark-blue"
             leftIcon={<Plus className="h-4 w-4" />}
-            ariaLabel="Tambah pasien baru"
+            ariaLabel="新しい患者を追加"
           >
-            Tambah Pasien
+            患者を追加
           </Button>
         </div>
 
@@ -94,7 +94,7 @@ export default function DoctorPatients() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
             data-testid="input-search-patients"
-            placeholder="Cari pasien berdasarkan nama, NIK, atau email..."
+            placeholder="名前、NIK、またはメールで患者を検索..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-white"
@@ -111,7 +111,7 @@ export default function DoctorPatients() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{patients.length}</p>
-                  <p className="text-sm text-gray-600">Total Pasien</p>
+                  <p className="text-sm text-gray-600">総患者数</p>
                 </div>
               </div>
             </CardContent>

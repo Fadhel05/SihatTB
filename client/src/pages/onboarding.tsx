@@ -21,8 +21,8 @@ export default function Onboarding() {
   const handleRoleSelection = async () => {
     if (!selectedRole || !fullName.trim()) {
       toast({
-        title: "Data tidak lengkap",
-        description: "Pilih peran dan masukkan nama lengkap",
+        title: "データが不完全です",
+        description: "役割を選択し、氏名を入力してください",
         variant: "destructive",
       });
       return;
@@ -62,13 +62,13 @@ export default function Onboarding() {
       setLocation('/patient');
 
       toast({
-        title: "Profil berhasil dibuat!",
-        description: `Selamat datang sebagai ${selectedRole === 'doctor' ? 'dokter' : 'pasien'}`,
+        title: "プロフィールが正常に作成されました！",
+        description: `${selectedRole === 'doctor' ? '医師' : '患者'}としていらっしゃいませ`,
       });
 
     } catch (error: any) {
       toast({
-        title: "Gagal membuat profil",
+        title: "プロフィールの作成に失敗しました",
         description: error.message,
         variant: "destructive",
       });
@@ -82,22 +82,22 @@ export default function Onboarding() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-sihat-blue">
-            Selamat Datang di SihatTB
+            SihatTBへいらっしゃいませ
           </CardTitle>
           <p className="text-gray-600">
-            Pilih peran Anda untuk melanjutkan
+            続行するためにあなたの役割を選択してください
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
             <Label htmlFor="fullName" className="text-base font-medium">
-              Nama Lengkap
+              氏名
             </Label>
             <Input
               id="fullName"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Masukkan nama lengkap"
+              placeholder="氏名を入力してください"
               className="mt-2"
               data-testid="input-full-name"
             />
@@ -105,7 +105,7 @@ export default function Onboarding() {
 
           <div>
             <Label className="text-base font-medium mb-4 block">
-              Pilih Peran Anda
+              あなたの役割を選択
             </Label>
             <RadioGroup 
               value={selectedRole || ''} 
@@ -120,10 +120,10 @@ export default function Onboarding() {
                   </div>
                   <div>
                     <Label htmlFor="patient" className="font-semibold cursor-pointer">
-                      Pasien
+                      患者
                     </Label>
                     <p className="text-sm text-gray-600">
-                      Saya adalah pasien TB yang ingin memantau pengobatan
+                      私は治療をモニターしたい結核患者です
                     </p>
                   </div>
                 </div>
@@ -137,10 +137,10 @@ export default function Onboarding() {
                   </div>
                   <div>
                     <Label htmlFor="doctor" className="font-semibold cursor-pointer">
-                      Dokter
+                      医師
                     </Label>
                     <p className="text-sm text-gray-600">
-                      Saya adalah tenaga medis yang menangani pasien TB
+                      私は結核患者を治療する医療従事者です
                     </p>
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function Onboarding() {
             className="w-full bg-sihat-blue hover:bg-sihat-dark-blue"
             data-testid="button-continue"
           >
-            {loading ? "Menyimpan..." : "Lanjutkan"}
+            {loading ? "保存中..." : "続行"}
           </Button>
         </CardContent>
       </Card>
